@@ -262,18 +262,10 @@ export default function FormPermohonan({
             Surat Kunjungan
           </legend>
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
             <p className="text-sm text-slate-600">
-              Lampirkan surat permohonan resmi dari instansi Anda. Belum punya? Unduh template,
-              isi, lalu tandatangani.
+              Lampirkan surat permohonan resmi dari instansi Anda.
             </p>
-            <a
-              href="/template/Template-Surat-Kunjungan.docx"
-              download
-              className="btn-secondary btn-sm"
-            >
-              ⬇ Unduh Template Surat
-            </a>
           </div>
 
           <div>

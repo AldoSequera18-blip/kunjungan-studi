@@ -22,17 +22,9 @@ export default function PanelSurat({
         <div>
           <h2 className="section-title">Surat Kunjungan</h2>
           <p className="mt-1 text-sm text-slate-600">
-            Unggah surat permohonan kunjungan resmi dari instansi Anda. Belum punya? Unduh
-            template, isi, lalu tandatangani.
+            Unggah surat permohonan kunjungan resmi dari instansi Anda.
           </p>
         </div>
-        <a
-          href="/template/Template-Surat-Kunjungan.docx"
-          download
-          className="btn-secondary btn-sm"
-        >
-          ⬇ Unduh Template Surat
-        </a>
       </div>
 
       {stateUnggah?.error && <p className="alert-error mt-3">{stateUnggah.error}</p>}
