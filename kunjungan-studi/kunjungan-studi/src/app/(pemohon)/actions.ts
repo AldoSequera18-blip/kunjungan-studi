@@ -14,11 +14,11 @@ import {
   tanggalValid,
   teks,
   teleponValid,
-  waktuBentrok,
   waktuValid,
   waktuLayananValid,
 } from "@/lib/utils";
 import type { FormState, VisitApplication } from "@/lib/types";
+import { validasiKuotaKunjungan } from "@/lib/validasi-kuota-kunjungan";
 
 /** Status permohonan yang masih boleh diubah oleh pemohon — Bab 26. */
 const BOLEH_DIUBAH = ["DRAFT", "PERLU_PERBAIKAN"];
@@ -116,61 +116,6 @@ async function simpanSurat(applicationId: number, file: File) {
 }
 
 
-/** Mengambil id ruangan pilihan pemohon dari formulir. */
-function ruanganDipilih(fd: FormData): number[] {
-  return Array.from(new Set(fd.getAll("room_id").map((v) => Number(v)).filter((n) => n > 0)));
-}
-
-/** Memeriksa ruangan yang dipilih pemohon terhadap jadwal yang sudah dikonfirmasi. */
-async function periksaRuangan(ids: number[], fd: FormData, applicationId?: number): Promise<string | null> {
-  if (ids.length === 0) return "Pilih minimal satu ruangan yang akan dikunjungi.";
-  const tanggal = teks(fd, "tanggal_usulan");
-  const mulai = teks(fd, "waktu_mulai_usulan");
-  const selesai = teks(fd, "waktu_selesai_usulan");
-
-  for (const rid of ids) {
-    const r = await db.prepare(`SELECT nama, status FROM rooms WHERE id = ?`).get(rid) as
-      | { nama: string; status: string }
-      | undefined;
-    if (!r) return "Ruangan yang dipilih tidak ditemukan.";
-    if (r.status !== "TERSEDIA") return `Ruangan ${r.nama} sedang tidak tersedia (${r.status}).`;
-
-    const terpakai = await db
-      .prepare(
-        `SELECT s.waktu_mulai, s.waktu_selesai FROM visit_schedules s
-          WHERE s.room_id = ? AND s.tanggal = ?
-            AND s.status NOT IN ('DIBATALKAN','DIUSULKAN')
-            AND s.application_id != ?`
-      )
-      .all(rid, tanggal, applicationId ?? 0) as { waktu_mulai: string; waktu_selesai: string }[];
-    const bentrok = terpakai.find((t) => waktuBentrok(mulai, selesai, t.waktu_mulai, t.waktu_selesai));
-    if (bentrok) {
-      return `${r.nama} sudah dipakai kelompok lain pukul ${bentrok.waktu_mulai}–${bentrok.waktu_selesai} pada tanggal tersebut. Pilih ruangan atau waktu lain.`;
-    }
-  }
-  return null;
-}
-
-/** Menyimpan usulan jadwal & ruangan; menggantikan usulan sebelumnya. */
-async function simpanUsulanRuangan(applicationId: number, ids: number[], fd: FormData, pj: string | null) {
-  await db.prepare(`DELETE FROM visit_schedules WHERE application_id = ? AND status = 'DIUSULKAN'`).run(applicationId);
-  const ins = db.prepare(
-    `INSERT INTO visit_schedules
-       (application_id, room_id, tanggal, waktu_mulai, waktu_selesai, penanggung_jawab, status)
-     VALUES (?, ?, ?, ?, ?, ?, 'DIUSULKAN')`
-  );
-  for (const rid of ids) {
-    ins.run(
-      applicationId,
-      rid,
-      teks(fd, "tanggal_usulan"),
-      teks(fd, "waktu_mulai_usulan"),
-      teks(fd, "waktu_selesai_usulan"),
-      pj
-    );
-  }
-}
-
 export async function aksiBuatPermohonan(_prev: FormState, fd: FormData): Promise<FormState> {
   const user = await wajibPemohon();
   const jenisKunjungan = teks(fd, "jenis_kunjungan") === "TIDAK_RESMI" ? "TIDAK_RESMI" : "RESMI";
@@ -180,10 +125,6 @@ export async function aksiBuatPermohonan(_prev: FormState, fd: FormData): Promis
 
   const surat = jenisKunjungan === "RESMI" ? periksaBerkasSurat(fd) : null;
   if (typeof surat === "string") return { error: surat };
-
-  const ruangan = jenisKunjungan === "RESMI" ? ruanganDipilih(fd) : [];
-  const galatRuangan = jenisKunjungan === "RESMI" ? await periksaRuangan(ruangan, fd) : null;
-  if (galatRuangan) return { error: galatRuangan };
 
   const nomor = await buatNomorKunjungan();
 
@@ -216,7 +157,6 @@ export async function aksiBuatPermohonan(_prev: FormState, fd: FormData): Promis
   const id = Number(info.lastInsertRowid);
 
   if (surat) await simpanSurat(id, surat);
-  if (jenisKunjungan === "RESMI") await simpanUsulanRuangan(id, ruangan, fd, teks(fd, "penanggung_jawab") || user.nama);
 
   await catatAudit({
     userId: user.id,
@@ -245,10 +185,6 @@ export async function aksiUbahPermohonan(_prev: FormState, fd: FormData): Promis
   const galat = validasiPermohonan(fd);
   if (galat) return { error: galat };
 
-  const ruangan = jenisKunjungan === "RESMI" ? ruanganDipilih(fd) : [];
-  const galatRuangan = jenisKunjungan === "RESMI" ? await periksaRuangan(ruangan, fd, id) : null;
-  if (galatRuangan) return { error: galatRuangan };
-
   await db.prepare(
     `UPDATE visit_applications SET
        jenis_kunjungan = ?, nama_kelompok = ?, asal_instansi = ?, jenis_instansi = ?, jumlah_peserta = ?,
@@ -271,8 +207,7 @@ export async function aksiUbahPermohonan(_prev: FormState, fd: FormData): Promis
     id
   );
 
-  if (jenisKunjungan === "RESMI") await simpanUsulanRuangan(id, ruangan, fd, teks(fd, "penanggung_jawab") || null);
-  else await db.prepare(`DELETE FROM visit_schedules WHERE application_id = ? AND status = 'DIUSULKAN'`).run(id);
+  await db.prepare(`DELETE FROM visit_schedules WHERE application_id = ? AND status = 'DIUSULKAN'`).run(id);
 
   await catatAudit({
     userId: user.id,
@@ -297,22 +232,14 @@ export async function aksiAjukanPermohonan(_prev: FormState, fd: FormData): Prom
     return { error: "Permohonan ini sudah diajukan sebelumnya." };
   }
 
-  const jumlahPeserta = (
-    await db
-      .prepare(`SELECT COUNT(*) AS n FROM visitors WHERE application_id = ?`)
-      .get(id) as { n: number }
-  ).n;
-  const jumlahRuangan = (
-    await db
-      .prepare(`SELECT COUNT(*) AS n FROM visit_schedules WHERE application_id = ? AND status = 'DIUSULKAN'`)
-      .get(id) as { n: number }
-  ).n;
-  if (app.jenis_kunjungan === "RESMI" && jumlahRuangan === 0) {
-    return { error: "Pilih jadwal dan ruangan yang akan dikunjungi terlebih dahulu (ubah data permohonan)." };
-  }
-  if (jumlahPeserta === 0) {
-    return { error: "Lengkapi data peserta terlebih dahulu sebelum mengajukan permohonan." };
-  }
+  const galatKuota = await validasiKuotaKunjungan(
+    app.tanggal_usulan,
+    app.waktu_mulai_usulan,
+    app.waktu_selesai_usulan,
+    app.asal_instansi,
+    app.id
+  );
+  if (galatKuota) return { error: galatKuota };
 
   await db.prepare(
     `UPDATE visit_applications SET status = 'DIAJUKAN', updated_at = datetime('now') WHERE id = ?`

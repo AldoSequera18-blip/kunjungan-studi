@@ -33,10 +33,6 @@ const LANGKAH = [
     teks: "Kelompok datang sesuai jadwal dan mengikuti rangkaian kegiatan di ruangan yang telah ditetapkan.",
   },
   {
-    judul: "Daftar Hadir per Ruangan",
-    teks: "Setiap peserta melakukan check-in saat memasuki ruangan. Check-out dapat dilakukan ketika meninggalkan ruangan bila diperlukan.",
-  },
-  {
     judul: "Pengaduan Fasilitas melalui QR Code",
     teks: "Bila ada kendala fasilitas, pengunjung memindai QR Code di ruangan. Halaman pengaduan otomatis mencatat ruangan asal QR Code.",
   },

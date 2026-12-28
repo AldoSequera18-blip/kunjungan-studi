@@ -33,7 +33,6 @@ interface BarisJadwal {
   nama_ruangan: string;
   kode_ruangan: string;
   kapasitas: number;
-  hadir: number;
 }
 
 /** Modul Jadwal — Bab 33 dokumen analisis. */
@@ -45,8 +44,7 @@ export default async function HalamanJadwalAdmin({ searchParams }: { searchParam
   const jadwal = await db
     .prepare(
       `SELECT s.*, a.nomor, a.nama_kelompok, a.jumlah_peserta,
-              r.nama AS nama_ruangan, r.kode AS kode_ruangan, r.kapasitas,
-              (SELECT COUNT(*) FROM attendance t WHERE t.schedule_id = s.id) AS hadir
+              r.nama AS nama_ruangan, r.kode AS kode_ruangan, r.kapasitas
          FROM visit_schedules s
          JOIN visit_applications a ON a.id = s.application_id
          JOIN rooms r ON r.id = s.room_id
@@ -97,7 +95,7 @@ export default async function HalamanJadwalAdmin({ searchParams }: { searchParam
       statusClass: warnaStatusJadwal(utama.status),
       href: `/admin/permohonan/${j.application_id}`,
       bentrok: isi.some((x) => bentrok.has(x.id)),
-      info: [`Peserta: ${j.jumlah_peserta} · Hadir: ${isi.reduce((n, x) => n + x.hadir, 0)}`],
+      info: [`Jumlah peserta: ${j.jumlah_peserta}`],
       sesi: isi.map((x) => ({
         id: x.id,
         waktu: rentangWaktu(x.waktu_mulai, x.waktu_selesai),

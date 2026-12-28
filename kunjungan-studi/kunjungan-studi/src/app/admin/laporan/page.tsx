@@ -37,13 +37,6 @@ export default async function HalamanLaporan({
     sampai
   );
 
-  const totalHadir = (await satu<{ n: number }>(
-    `SELECT COUNT(*) AS n FROM attendance t JOIN visit_schedules s ON s.id = t.schedule_id
-      WHERE s.tanggal BETWEEN ? AND ?`,
-    dari,
-    sampai
-  )).n;
-
   const totalPengaduan = (await satu<{ n: number }>(
     `SELECT COUNT(*) AS n FROM facility_reports WHERE date(created_at) BETWEEN ? AND ?`,
     dari,
@@ -74,18 +67,15 @@ export default async function HalamanLaporan({
     kode: string;
     kapasitas: number;
     jumlah_jadwal: number;
-    jumlah_hadir: number;
     jumlah_pengaduan: number;
   }>(
     `SELECT r.nama, r.kode, r.kapasitas,
             (SELECT COUNT(*) FROM visit_schedules s
               WHERE s.room_id = r.id AND s.tanggal BETWEEN ? AND ? AND s.status != 'DIBATALKAN') AS jumlah_jadwal,
-            (SELECT COUNT(*) FROM attendance t JOIN visit_schedules s2 ON s2.id = t.schedule_id
-              WHERE t.room_id = r.id AND s2.tanggal BETWEEN ? AND ?) AS jumlah_hadir,
             (SELECT COUNT(*) FROM facility_reports f
               WHERE f.room_id = r.id AND date(f.created_at) BETWEEN ? AND ?) AS jumlah_pengaduan
        FROM rooms r ORDER BY jumlah_jadwal DESC, r.kode`,
-    dari, sampai, dari, sampai, dari, sampai
+    dari, sampai, dari, sampai
   );
 
   const perBulan = await banyak<{ bulan: string; jumlah: number }>(
@@ -118,7 +108,7 @@ export default async function HalamanLaporan({
       <header className="no-print">
         <h1 className="text-2xl font-bold text-slate-900">Laporan &amp; Rekap</h1>
         <p className="mt-1 text-sm text-slate-600">
-          Rekap kunjungan, asal instansi, penggunaan ruangan, kehadiran, dan pengaduan fasilitas.
+          Rekap kunjungan, asal instansi, penggunaan ruangan, dan pengaduan fasilitas.
         </p>
       </header>
 
@@ -142,7 +132,6 @@ export default async function HalamanLaporan({
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Jumlah Kunjungan" value={ringkas.jumlah_kunjungan} tone="brand" />
         <StatCard label="Peserta Direncanakan" value={ringkas.total_peserta} />
-        <StatCard label="Check-in Tercatat" value={totalHadir} tone="violet" />
         <StatCard label="Pengaduan Fasilitas" value={totalPengaduan} tone="rose" />
       </section>
 
@@ -216,7 +205,6 @@ export default async function HalamanLaporan({
                 <th>Ruangan</th>
                 <th>Kapasitas</th>
                 <th>Jumlah Penggunaan</th>
-                <th>Check-in Tercatat</th>
                 <th>Pengaduan</th>
               </tr>
             </thead>
@@ -229,7 +217,6 @@ export default async function HalamanLaporan({
                   </td>
                   <td>{r.kapasitas}</td>
                   <td>{r.jumlah_jadwal}</td>
-                  <td>{r.jumlah_hadir}</td>
                   <td className={r.jumlah_pengaduan > 0 ? "font-semibold text-rose-600" : ""}>
                     {r.jumlah_pengaduan}
                   </td>

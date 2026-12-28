@@ -9,7 +9,7 @@ Alur inti yang didukung:
 ```
 Informasi Kunjungan â†’ Pendaftaran Kelompok â†’ Verifikasi Admin â†’ Diterima
 â†’ Penjadwalan â†’ Pembagian Ruangan â†’ Pelaksanaan Kunjungan
-â†’ Daftar Hadir per Ruangan â†’ Pengaduan Fasilitas via QR Code
+â†’ Pengaduan Fasilitas via QR Code
 â†’ Tindak Lanjut Admin â†’ Kunjungan Selesai
 ```
 
@@ -114,13 +114,12 @@ kunjungan-studi/
 â”‚   â”‚   â”œâ”€â”€ (auth)/             # login & registrasi
 â”‚   â”‚   â”œâ”€â”€ (pemohon)/          # portal pemohon (Bab 23â€“28)
 â”‚   â”‚   â”‚   â”œâ”€â”€ dashboard/  profil/  kunjungan/  peserta/
-â”‚   â”‚   â”‚   â”œâ”€â”€ jadwal/  fasilitas/  kehadiran/
+â”‚   â”‚   â”‚   â”œâ”€â”€ jadwal/  fasilitas/
 â”‚   â”‚   â”‚   â””â”€â”€ pengaduan-saya/  notifikasi/
 â”‚   â”‚   â”œâ”€â”€ admin/              # panel admin (Bab 29â€“39)
 â”‚   â”‚   â”‚   â”œâ”€â”€ permohonan/  kelompok/  jadwal/  ruangan/
-â”‚   â”‚   â”‚   â”œâ”€â”€ kehadiran/  pengaduan/  laporan/
+â”‚   â”‚   â”‚   â”œâ”€â”€ pengaduan/  laporan/
 â”‚   â”‚   â”‚   â””â”€â”€ notifikasi/  pengaturan/  audit/
-â”‚   â”‚   â”œâ”€â”€ hadir/[token]/      # daftar hadir per ruangan via QR (Bab 17â€“18)
 â”‚   â”‚   â”œâ”€â”€ pengaduan/[token]/  # pengaduan fasilitas via QR (Bab 19â€“20)
 â”‚   â”‚   â””â”€â”€ api/
 â”‚   â”‚       â”œâ”€â”€ qr/[token]/     # generator gambar QR Code (PNG)
@@ -148,9 +147,8 @@ kunjungan-studi/
 | `visitors` | Data peserta / pengunjung |
 | `documents` | Dokumen pendukung permohonan |
 | `rooms` | Data ruangan dan fasilitas |
-| `room_qr_codes` | QR Code unik setiap ruangan (pengaduan & absensi) |
+| `room_qr_codes` | QR Code pengaduan fasilitas pada setiap ruangan |
 | `visit_schedules` | Jadwal kunjungan dan pembagian ruangan |
-| `attendance` | Daftar hadir per ruangan |
 | `facility_reports` | Pengaduan fasilitas |
 | `report_actions` | Riwayat tindak lanjut pengaduan |
 | `notifications` | Notifikasi pengguna |
@@ -184,14 +182,13 @@ serta `DIBATALKAN`.
 3. Verifikasi dan penjadwalan hanya dapat dilakukan admin.
 4. Sistem menolak jadwal yang bentrok pada ruangan dan waktu yang sama, serta
    menampilkan peringatan bentrokan pada halaman jadwal admin.
-5. Daftar hadir hanya diterima bila jadwal dan ruangan sesuai.
-6. Setiap ruangan memiliki QR Code pengaduan yang unik.
-7. Pengaduan dari QR Code otomatis mengidentifikasi ruangan asal.
-8. Setiap perubahan status pengaduan tercatat pada riwayat tindak lanjut.
-9. Data sensitif tidak dibuka ke publik.
-10. Password disimpan sebagai hash bcrypt, tidak pernah plaintext.
+5. Setiap ruangan memiliki QR Code pengaduan yang unik.
+6. Pengaduan dari QR Code otomatis mengidentifikasi ruangan asal.
+7. Setiap perubahan status pengaduan tercatat pada riwayat tindak lanjut.
+8. Data sensitif tidak dibuka ke publik.
+9. Password disimpan sebagai hash bcrypt, tidak pernah plaintext.
 
-Poin 11 (kapasitas, dokumen wajib, mekanisme check-out, retensi data) sengaja
+Poin 10 (kapasitas, dokumen wajib, retensi data) sengaja
 **belum dipaksakan** sebagai aturan wajib â€” sistem hanya menampilkan peringatan.
 Daftar lengkap hal yang masih perlu dikonfirmasi ada di **Admin â†’ Pengaturan**,
 mengacu Bab 46.
@@ -203,18 +200,16 @@ mengacu Bab 46.
 **Sebagai pemohon**
 1. Daftar akun â†’ Login
 2. Kunjungan Studi â†’ Ajukan Kunjungan â†’ isi data kelompok
-3. Lengkapi Data Peserta pada halaman detail
-4. Tekan **Ajukan ke Admin**
-5. Pantau status, jadwal, dan ruangan pada dashboard
+3. Tekan **Ajukan ke Admin**
+4. Pantau status, jadwal, dan ruangan pada dashboard
 
 **Sebagai admin**
 1. Login â†’ Permohonan Kunjungan â†’ pilih permohonan
 2. **Mulai Verifikasi** â†’ periksa data â†’ simpan keputusan (Terima / Tolak / Perbaikan)
 3. Setelah diterima: **Tetapkan Jadwal & Ruangan** (sistem memeriksa bentrokan)
-4. Ruangan â†’ cetak QR Code pengaduan dan QR Code daftar hadir
-5. Saat kunjungan: peserta check-in lewat halaman daftar hadir ruangan
-6. Pengaduan Fasilitas â†’ tindak lanjut hingga Selesai
-7. Laporan & Rekap untuk rekapitulasi periode
+4. Ruangan â†’ cetak QR Code pengaduan fasilitas
+5. Pengaduan Fasilitas â†’ tindak lanjut hingga Selesai
+6. Laporan & Rekap untuk rekapitulasi periode
 
 ---
 
@@ -223,13 +218,13 @@ mengacu Bab 46.
 Aplikasi menggunakan PostgreSQL Supabase lewat driver server `postgres`.
 `DATABASE_URL` hanya dibaca di server dan tidak boleh diberi awalan `NEXT_PUBLIC_`.
 
-1. Di Supabase, buka **SQL Editor**, lalu jalankan isi `supabase/migrations/20261005000000_initial_schema.sql`.
+1. Jalankan migration SQL di folder `supabase/migrations` secara berurutan. Migration terbaru menghapus tabel dan QR daftar hadir beserta jejak audit check-in/out.
 2. Atur URI koneksi dari menu **Connect** pada `DATABASE_URL` di `.env.local` atau `.env.production`. Untuk server VPS IPv4, pilih **Session Pooler**. Jangan commit atau membagikan URI tersebut.
-3. Jalankan `npm run db:check` untuk memastikan koneksi serta 13 tabel aplikasi dapat diakses.
+3. Jalankan `npm run db:check` untuk memastikan koneksi serta 12 tabel aplikasi dapat diakses.
 ## 9. Belum Termasuk (Bab 42 â€” Menyusul)
 
-Check-out otomatis, notifikasi real-time, export Excel/PDF, statistik lanjutan,
-QR Code absensi terintegrasi penuh, penilaian pengalaman kunjungan, integrasi
+Notifikasi real-time, export Excel/PDF, statistik lanjutan,
+penilaian pengalaman kunjungan, integrasi
 WhatsApp/email, multi-role admin, dan integrasi IoT/sensor fasilitas.
 
 Unggah berkas dokumen saat ini disiapkan strukturnya (tabel `documents` dan
@@ -276,7 +271,7 @@ Jangan deploy aplikasi ini sebagai fungsi serverless dengan filesystem sementara
    ```
 
 5. Buka `https://domain-anda`. Caddy meminta sertifikat HTTPS otomatis; DNS dan port 80/443 harus
-   sudah mengarah ke VPS. Kamera scan daftar hadir memerlukan HTTPS pada perangkat selain localhost.
+   sudah mengarah ke VPS.
 
 Database dan berkas unggahan disimpan pada Docker volume `app_data`, sehingga tetap ada saat
 container diperbarui. Cadangkan volume tersebut secara berkala. Jangan menghapus volume dengan

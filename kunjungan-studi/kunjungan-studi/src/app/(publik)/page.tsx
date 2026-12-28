@@ -64,8 +64,7 @@ export default async function HalamanInformasi() {
             </h1>
             <p className="mt-4 max-w-xl text-brand-200">
               Satu sistem untuk seluruh proses: pendaftaran kelompok, verifikasi admin,
-              penjadwalan dan pembagian ruangan, daftar hadir digital di setiap ruangan,
-              hingga pengaduan fasilitas melalui QR Code.
+              penjadwalan dan pembagian ruangan, hingga pengaduan fasilitas melalui QR Code.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/register" className="btn-gold px-5 py-2.5">
@@ -275,7 +274,6 @@ export default async function HalamanInformasi() {
           {[
             { icon: "📋", judul: "Pendaftaran Online", teks: "Ajukan kunjungan studi beserta data kelompok dan peserta." },
             { icon: "📅", judul: "Pantau Status & Jadwal", teks: "Lihat status verifikasi, tanggal kunjungan, dan pembagian ruangan." },
-            { icon: "🕘", judul: "Daftar Hadir Digital", teks: "Peserta melakukan check-in di setiap ruangan yang dikunjungi." },
             { icon: "⚠️", judul: "Pengaduan via QR Code", teks: "Pindai QR Code di ruangan untuk melaporkan kendala fasilitas." },
           ].map((f) => (
             <div key={f.judul} className="card-pad card-hover">

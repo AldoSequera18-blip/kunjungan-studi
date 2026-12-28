@@ -1,86 +1,30 @@
 import { db } from "@/lib/db";
 import { wajibPemohon } from "@/lib/auth";
-import { LABEL_STATUS_RUANGAN, warnaStatusRuangan } from "@/lib/utils";
-import type { Room } from "@/lib/types";
-import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Ruangan & Fasilitas" };
 
-export default async function RuanganFasilitasPemohon({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const query = await searchParams;
+export default async function RuanganFasilitasPemohon() {
   await wajibPemohon();
-  const q = (query.q ?? "").trim().toLocaleLowerCase("id-ID");
+  const daftar = await db.prepare(
+    `SELECT r.id, r.nama, r.kode, q.token FROM rooms r
+     JOIN room_qr_codes q ON q.room_id = r.id AND q.tipe = 'PENGADUAN'
+     WHERE r.status != 'TIDAK_AKTIF' ORDER BY r.kode`
+  ).all() as { id: number; nama: string; kode: string; token: string }[];
 
-  const semuaRuangan = await db
-    .prepare(`SELECT * FROM rooms WHERE status != 'TIDAK_AKTIF' ORDER BY kode`)
-    .all() as Room[];
-  const ruangan = q ? semuaRuangan.filter((r) => [r.kode, r.nama, r.lokasi ?? "", r.fasilitas ?? ""].some((v) => v.toLocaleLowerCase("id-ID").includes(q))) : semuaRuangan;
-
-  return (
-    <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-bold text-slate-900">Ruangan &amp; Fasilitas</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Ruangan yang dapat digunakan untuk kegiatan kunjungan studi. Pembagian ruangan
-          ditetapkan oleh admin Balai.
-        </p>
-      </header>
-
-      <form method="get" className="flex flex-wrap gap-2">
-        <input name="q" className="input max-w-md" defaultValue={query.q ?? ""} placeholder="Cari nama, kode, lokasi, fasilitas" />
-        <button type="submit" className="btn-secondary">Cari ruangan</button>
-        {q && <Link href="/fasilitas" className="btn-secondary">Reset</Link>}
-      </form>
-
-      {ruangan.length === 0 ? <p className="hint">Tidak ada ruangan yang cocok dengan pencarian.</p> : <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {ruangan.map((r) => (
-          <article key={r.id} className="card-pad">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-brand-600">
-                  {r.kode}
-                </p>
-                <h2 className="mt-1 font-bold text-slate-900">{r.nama}</h2>
-              </div>
-              <span className={warnaStatusRuangan(r.status)}>
-                {LABEL_STATUS_RUANGAN[r.status] ?? r.status}
-              </span>
-            </div>
-
-            <p className="mt-3 text-sm text-slate-600">
-              Kapasitas <strong>{r.kapasitas}</strong> orang
-              {r.lokasi ? ` · ${r.lokasi}` : ""}
-            </p>
-
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {(r.fasilitas ?? "")
-                .split(",")
-                .map((f) => f.trim())
-                .filter(Boolean)
-                .map((f) => (
-                  <span key={f} className="rounded-md bg-slate-100 px-2 py-1 text-xs text-slate-700">
-                    {f}
-                  </span>
-                ))}
-            </div>
-
-            {r.keterangan && (
-              <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
-                {r.keterangan}
-              </p>
-            )}
-          </article>
-        ))}
-      </div>}
-
-      <div className="alert-warning">
-        <p className="font-semibold">Menemukan kendala fasilitas?</p>
-        <p className="mt-1">
-          Pindai QR Code pengaduan yang tersedia di ruangan, atau buat pengaduan melalui menu
-          Pengaduan Fasilitas.
-        </p>
-      </div>
-    </div>
-  );
+  return <div className="space-y-6">
+    <header>
+      <h1 className="text-2xl font-bold text-slate-900">Ruangan &amp; Fasilitas</h1>
+      <p className="mt-1 text-sm text-slate-600">Pindai QR Code untuk melaporkan kendala fasilitas pada ruangan terkait.</p>
+    </header>
+    {daftar.length ? <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      {daftar.map((r) => <article key={r.id} className="card-pad text-center">
+        <h2 className="font-bold text-slate-900">{r.nama}</h2>
+        <p className="text-xs text-slate-500">{r.kode}</p>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`/api/qr/${r.token}`} alt={`QR pengaduan fasilitas ${r.nama}`} width={200} height={200} className="mx-auto mt-3 h-48 w-48" />
+        <a href={`/api/qr/${r.token}`} download={`qr-pengaduan-${r.kode}.png`} className="btn-secondary btn-sm mt-3">Unduh QR</a>
+      </article>)}
+    </div> : <p className="hint">QR pengaduan fasilitas belum tersedia.</p>}
+  </div>;
 }

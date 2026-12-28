@@ -37,9 +37,6 @@ export default async function DashboardAdmin() {
   const kunjunganMendatang = await n(
     `SELECT COUNT(*) AS n FROM visit_schedules WHERE tanggal > date('now') AND status != 'DIBATALKAN'`
   );
-  const pengunjungHariIni = await n(
-    `SELECT COUNT(*) AS n FROM attendance WHERE date(checkin_at) = date('now')`
-  );
   const ruanganTerpakaiHariIni = await n(
     `SELECT COUNT(DISTINCT room_id) AS n FROM visit_schedules
       WHERE tanggal = date('now') AND status != 'DIBATALKAN'`
@@ -77,8 +74,7 @@ export default async function DashboardAdmin() {
   const agendaHariIni = await db
     .prepare(
       `SELECT s.id, s.waktu_mulai, s.waktu_selesai, s.status,
-              a.nomor, a.nama_kelompok, a.jumlah_peserta, r.nama AS nama_ruangan,
-              (SELECT COUNT(*) FROM attendance t WHERE t.schedule_id = s.id) AS hadir
+              a.nomor, a.nama_kelompok, r.nama AS nama_ruangan
          FROM visit_schedules s
          JOIN visit_applications a ON a.id = s.application_id
          JOIN rooms r ON r.id = s.room_id
@@ -92,9 +88,7 @@ export default async function DashboardAdmin() {
     status: string;
     nomor: string;
     nama_kelompok: string;
-    jumlah_peserta: number;
     nama_ruangan: string;
-    hadir: number;
   }[];
 
   const pengaduanTerbaru = await db
@@ -120,7 +114,7 @@ export default async function DashboardAdmin() {
       <header>
         <h1 className="text-2xl font-bold text-slate-900">Dashboard Admin</h1>
         <p className="mt-1 text-sm text-slate-600">
-          Ringkasan permohonan, kunjungan, kehadiran, dan pengaduan fasilitas. Masuk sebagai{" "}
+          Ringkasan permohonan, kunjungan, dan pengaduan fasilitas. Masuk sebagai{" "}
           {admin.nama}.
         </p>
       </header>
@@ -136,11 +130,10 @@ export default async function DashboardAdmin() {
       </section>
 
       <section>
-        <h2 className="section-title mb-3">Kunjungan &amp; Kehadiran</h2>
+        <h2 className="section-title mb-3">Kunjungan</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard label="Kunjungan Hari Ini" value={kunjunganHariIni} tone="brand" href="/admin/jadwal" />
           <StatCard label="Kunjungan Mendatang" value={kunjunganMendatang} href="/admin/jadwal" />
-          <StatCard label="Pengunjung Check-in Hari Ini" value={pengunjungHariIni} tone="violet" href="/admin/kehadiran" />
           <StatCard label="Ruangan Terpakai Hari Ini" value={ruanganTerpakaiHariIni} href="/admin/ruangan" />
         </div>
       </section>
@@ -218,9 +211,6 @@ export default async function DashboardAdmin() {
                       <span className="font-mono">{a.nomor}</span>
                     </p>
                   </div>
-                  <span className="whitespace-nowrap text-xs font-semibold text-brand-700">
-                    {a.hadir}/{a.jumlah_peserta} hadir
-                  </span>
                 </li>
               ))}
             </ul>

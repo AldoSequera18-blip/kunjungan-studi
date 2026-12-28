@@ -5,8 +5,7 @@ import SubmitButton from "@/components/SubmitButton";
 import { aksiRegenerasiQr } from "../../actions";
 
 /**
- * Kartu QR Code ruangan — Bab 16, 19, 34.
- * QR pengaduan dan QR daftar hadir sengaja dibedakan agar fungsinya jelas.
+ * QR Code pengaduan fasilitas ruangan.
  */
 export default function KartuQr({
   qrId,
@@ -17,7 +16,7 @@ export default function KartuQr({
   baseUrl,
 }: {
   qrId: number;
-  tipe: "PENGADUAN" | "ABSENSI";
+  tipe: "PENGADUAN";
   token: string;
   namaRuangan: string;
   kodeRuangan: string;
@@ -25,13 +24,9 @@ export default function KartuQr({
 }) {
   const [state, formAction] = useActionState(aksiRegenerasiQr, undefined);
 
-  const tujuan =
-    tipe === "PENGADUAN" ? `${baseUrl}/pengaduan/${token}` : `${baseUrl}/hadir/${token}`;
-  const judul = tipe === "PENGADUAN" ? "QR Code Pengaduan Fasilitas" : "QR Code Daftar Hadir";
-  const keterangan =
-    tipe === "PENGADUAN"
-      ? "Tempel di lokasi yang mudah terlihat. Halaman pengaduan otomatis mencatat ruangan ini."
-      : "Digunakan peserta untuk melakukan check-in pada ruangan ini.";
+  const tujuan = `${baseUrl}/pengaduan/${token}`;
+  const judul = "QR Code Pengaduan Fasilitas";
+  const keterangan = "Tempel di lokasi yang mudah terlihat. Halaman pengaduan otomatis mencatat ruangan ini.";
 
   return (
     <div className="card-pad">
@@ -40,7 +35,7 @@ export default function KartuQr({
           <h3 className="font-bold text-slate-900">{judul}</h3>
           <p className="mt-1 text-xs text-slate-500">{keterangan}</p>
         </div>
-        <span className={tipe === "PENGADUAN" ? "badge-amber" : "badge-blue"}>{tipe}</span>
+        <span className="badge-amber">PENGADUAN</span>
       </div>
 
       {state?.error && <p className="alert-error mt-3">{state.error}</p>}

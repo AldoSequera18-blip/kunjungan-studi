@@ -15,10 +15,8 @@ export default async function LayoutPemohon({ children }: { children: React.Reac
   const menu: MenuItem[] = [
     { href: "/dashboard", label: "Dashboard" },
     { href: "/kunjungan", label: "Kunjungan Studi" },
-    { href: "/peserta", label: "Data Peserta" },
     { href: "/jadwal", label: "Jadwal Kunjungan" },
     { href: "/fasilitas", label: "Ruangan & Fasilitas" },
-    { href: "/kehadiran", label: "Daftar Hadir" },
     { href: "/pengaduan-saya", label: "Pengaduan Fasilitas" },
   ];
 

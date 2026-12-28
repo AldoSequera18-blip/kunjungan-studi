@@ -5,8 +5,7 @@ import type { RoomQrCode } from "@/lib/types";
 
 /**
  * Menghasilkan gambar QR Code (PNG) untuk sebuah token ruangan.
- * Isi QR mengarah ke halaman pengaduan/daftar hadir ruangan tersebut,
- * sehingga identitas ruangan terbawa otomatis (Bab 19).
+ * QR ruangan membuka formulir pengaduan fasilitas dengan identitas ruangan otomatis.
  */
 export async function GET(
   request: Request,
@@ -14,7 +13,7 @@ export async function GET(
 ) {
   const { token } = await params;
   const qr = await db
-    .prepare(`SELECT * FROM room_qr_codes WHERE token = ? AND aktif = 1`)
+    .prepare(`SELECT * FROM room_qr_codes WHERE token = ? AND aktif = 1 AND tipe = 'PENGADUAN'`)
     .get(token) as RoomQrCode | undefined;
 
   if (!qr) {
@@ -27,10 +26,7 @@ export async function GET(
   const host = forwardedHost || request.headers.get("host") || url.host;
   const protocol = forwardedProto || url.protocol.replace(":", "");
   const base = (process.env.PUBLIC_BASE_URL || process.env.NEXT_PUBLIC_BASE_URL || `${protocol}://${host}`).replace(/\/$/, "");
-  const tujuan =
-    qr.tipe === "PENGADUAN"
-      ? `${base}/pengaduan/${qr.token}`
-      : `${base}/hadir/${qr.token}`;
+  const tujuan = `${base}/pengaduan/${qr.token}`;
 
   const png = await QRCode.toBuffer(tujuan, {
     type: "png",
