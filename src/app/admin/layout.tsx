@@ -23,10 +23,8 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
   const menu: MenuItem[] = [
     { href: "/admin", label: "Dashboard" },
     { href: "/admin/permohonan", label: "Permohonan Kunjungan", badge: permohonanBaru },
-    { href: "/admin/kelompok", label: "Kelompok & Peserta" },
     { href: "/admin/jadwal", label: "Jadwal Kunjungan" },
     { href: "/admin/ruangan", label: "Ruangan" },
-    { href: "/admin/kehadiran", label: "Daftar Hadir" },
     { href: "/admin/pengaduan", label: "Pengaduan Fasilitas", badge: pengaduanBaru },
     { href: "/admin/laporan", label: "Laporan & Rekap" },
     { href: "/admin/pengaturan", label: "Pengaturan" },

@@ -9,7 +9,6 @@ import {
   emailValid,
   teks,
   teleponValid,
-  waktuBentrok,
 } from "@/lib/utils";
 import type {
   FormState,
@@ -17,6 +16,7 @@ import type {
   VisitApplication,
   VisitSchedule,
 } from "@/lib/types";
+import { validasiKuotaKunjungan } from "@/lib/validasi-kuota-kunjungan";
 
 /* ================================================================= */
 /* Verifikasi & keputusan permohonan — Bab 13 & 14                   */
@@ -83,10 +83,15 @@ export async function aksiKeputusanPermohonan(
   if (keputusan !== "DITERIMA" && !alasan) {
     return { error: "Alasan wajib diisi untuk penolakan atau permintaan perbaikan." };
   }
-
-  if (keputusan === "DITERIMA" && app.jenis_kunjungan === "RESMI") {
-    const galatJadwal = await periksaUsulanJadwal(id);
-    if (galatJadwal) return { error: galatJadwal };
+  if (keputusan === "DITERIMA") {
+    const galatKuota = await validasiKuotaKunjungan(
+      app.tanggal_usulan,
+      app.waktu_mulai_usulan,
+      app.waktu_selesai_usulan,
+      app.asal_instansi,
+      app.id
+    );
+    if (galatKuota) return { error: galatKuota };
   }
 
   await db.prepare(
@@ -123,8 +128,8 @@ export async function aksiKeputusanPermohonan(
 
   const pesan: Record<string, string> = {
     DITERIMA: app.jenis_kunjungan === "RESMI"
-      ? `Permohonan ${app.nomor} disetujui. Jadwal dan ruangan yang Anda pilih telah dikonfirmasi.`
-      : `Permohonan ${app.nomor} disetujui. Kunjungan mandiri tidak memerlukan pembagian ruangan.`,
+      ? `Permohonan ${app.nomor} disetujui. Ruangan yang dikunjungi akan disesuaikan oleh pemandu.`
+      : `Permohonan ${app.nomor} disetujui.`,
     DITOLAK: `Permohonan ${app.nomor} ditolak. Alasan: ${alasan}`,
     PERLU_PERBAIKAN: `Permohonan ${app.nomor} perlu diperbaiki. Catatan: ${alasan}`,
   };
@@ -184,62 +189,6 @@ export async function aksiSelesaikanKunjungan(
 /* ================================================================= */
 /* Jadwal & pembagian ruangan — Bab 15, 33                           */
 /* ================================================================= */
-
-/** Memeriksa bentrokan ruangan — Aturan Bisnis no. 4. */
-async function cariBentrokan(
-  roomId: number,
-  tanggal: string,
-  mulai: string,
-  selesai: string,
-  kecualiId?: number
-) {
-  const daftar = await db
-    .prepare(
-      `SELECT s.id, s.waktu_mulai, s.waktu_selesai, a.nomor, a.nama_kelompok
-         FROM visit_schedules s JOIN visit_applications a ON a.id = s.application_id
-        WHERE s.room_id = ? AND s.tanggal = ? AND s.status NOT IN ('DIBATALKAN','DIUSULKAN')`
-    )
-    .all(roomId, tanggal) as {
-    id: number;
-    waktu_mulai: string;
-    waktu_selesai: string;
-    nomor: string;
-    nama_kelompok: string;
-  }[];
-
-  return daftar.find(
-    (d) =>
-      d.id !== kecualiId && waktuBentrok(mulai, selesai, d.waktu_mulai, d.waktu_selesai)
-  );
-}
-
-/**
- * Admin hanya memutuskan usulan jadwal & ruangan dari pemohon — tidak memilih ruangan.
- * Mengembalikan pesan galat bila usulan tidak dapat disetujui.
- */
-async function periksaUsulanJadwal(applicationId: number): Promise<string | null> {
-  const usulan = await db
-    .prepare(
-      `SELECT s.*, r.nama AS nama_ruangan, r.status AS status_ruangan
-         FROM visit_schedules s JOIN rooms r ON r.id = s.room_id
-        WHERE s.application_id = ? AND s.status = 'DIUSULKAN'`
-    )
-    .all(applicationId) as (VisitSchedule & { nama_ruangan: string; status_ruangan: string })[];
-
-  if (usulan.length === 0) {
-    return "Pemohon belum memilih ruangan. Minta pemohon melengkapi jadwal dan ruangan melalui opsi perbaikan.";
-  }
-  for (const u of usulan) {
-    if (u.status_ruangan !== "TERSEDIA") {
-      return `Ruangan ${u.nama_ruangan} sedang tidak tersedia (${u.status_ruangan}). Minta pemohon memilih ruangan lain.`;
-    }
-    const bentrok = await cariBentrokan(u.room_id, u.tanggal, u.waktu_mulai, u.waktu_selesai);
-    if (bentrok) {
-      return `Bentrokan jadwal: ${u.nama_ruangan} sudah dipakai ${bentrok.nama_kelompok} (${bentrok.nomor}) pukul ${bentrok.waktu_mulai}–${bentrok.waktu_selesai}. Minta pemohon memperbaiki usulan atau tolak permohonan.`;
-    }
-  }
-  return null;
-}
 
 export async function aksiUbahStatusJadwal(_prev: FormState, fd: FormData): Promise<FormState> {
   const admin = await wajibAdmin();
@@ -339,10 +288,6 @@ export async function aksiSimpanRuangan(_prev: FormState, fd: FormData): Promise
 
   // Aturan Bisnis no. 6: setiap ruangan memiliki QR Code pengaduan yang unik
   await db.prepare(`INSERT INTO room_qr_codes (room_id, tipe, token) VALUES (?, 'PENGADUAN', ?)`).run(
-    roomId,
-    randomToken()
-  );
-  await db.prepare(`INSERT INTO room_qr_codes (room_id, tipe, token) VALUES (?, 'ABSENSI', ?)`).run(
     roomId,
     randomToken()
   );

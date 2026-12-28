@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useActionState } from "react";
 import SubmitButton from "@/components/SubmitButton";
-import { JENIS_INSTANSI, type FormState, type Room, type VisitApplication } from "@/lib/types";
+import { JENIS_INSTANSI, type FormState, type VisitApplication } from "@/lib/types";
 import { aksiBuatPermohonan, aksiUbahPermohonan } from "../actions";
 
 export default function FormPermohonan({
@@ -12,16 +12,12 @@ export default function FormPermohonan({
   defaultInstansi,
   defaultPj,
   defaultTelepon,
-  ruangan = [],
-  ruanganTerpilih = [],
 }: {
   mode: "baru" | "ubah";
   data?: VisitApplication;
   defaultInstansi?: string | null;
   defaultPj?: string | null;
   defaultTelepon?: string | null;
-  ruangan?: Room[];
-  ruanganTerpilih?: number[];
 }) {
   const aksi = mode === "baru" ? aksiBuatPermohonan : aksiUbahPermohonan;
   const [state, formAction] = useActionState<FormState, FormData>(aksi, undefined);
@@ -36,7 +32,7 @@ export default function FormPermohonan({
       <fieldset className="card-pad space-y-3">
         <legend className="px-2 text-sm font-bold uppercase tracking-wide text-brand-700">Jenis Kunjungan</legend>
         <div className="grid gap-3 sm:grid-cols-2">
-          {([["RESMI", "Kunjungan Resmi", "Melampirkan surat kunjungan dan memilih ruangan."], ["TIDAK_RESMI", "Kunjungan Mandiri", "Tanpa unggah surat kunjungan dan tanpa memilih ruangan."]] as const).map(([value, label, description]) => (
+          {([["RESMI", "Kunjungan Resmi", "Melampirkan surat kunjungan."], ["TIDAK_RESMI", "Kunjungan Mandiri", "Tanpa unggah surat kunjungan."]] as const).map(([value, label, description]) => (
             <label key={value} className={`cursor-pointer rounded-lg border p-4 ${jenisKunjungan === value ? "border-brand-600 bg-brand-50" : "border-slate-200"}`}>
               <input type="radio" name="jenis_kunjungan" value={value} checked={jenisKunjungan === value} onChange={() => setJenisKunjungan(value)} className="mr-2 accent-brand-700" />
               <span className="font-semibold text-slate-800">{label}</span>
@@ -121,7 +117,7 @@ export default function FormPermohonan({
         </div>
       </fieldset>
 
-      {/* ---- Jadwal & ruangan dalam satu pilihan ---- */}
+      {/* ---- Usulan waktu kunjungan ---- */}
       <fieldset className="card-pad space-y-4">
         <legend className="px-2 text-sm font-bold uppercase tracking-wide text-brand-700">
           Usulan Waktu Kunjungan
@@ -167,52 +163,9 @@ export default function FormPermohonan({
           Jumat 09.00–15.30 (istirahat 11.00–13.00), Sabtu 08.00–15.30 (istirahat 11.30–12.30),
           dan Minggu tutup.
         </p>
+        <p className="hint">Dalam tanggal dan rentang waktu yang bertumpang tindih, maksimal dua kunjungan dari instansi berbeda dapat diajukan.</p>
 
-        {jenisKunjungan === "RESMI" && <>
-        <div className="border-t border-slate-100 pt-4">
-          <p className="label">Ruangan yang Dikunjungi *</p>
-          <p className="text-sm text-slate-600">
-            Centang satu atau lebih ruangan; semuanya memakai tanggal dan waktu di atas. Admin
-            Balai hanya memverifikasi dan memutuskan (terima, minta perbaikan, atau tolak) usulan
-            Anda.
-          </p>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {ruangan.map((r) => {
-            const tersedia = r.status === "TERSEDIA";
-            return (
-              <label
-                key={r.id}
-                className={`flex items-start gap-3 rounded-lg border p-3 text-sm ${
-                  tersedia
-                    ? "cursor-pointer border-slate-200 hover:border-brand-500 hover:bg-brand-50/50"
-                    : "cursor-not-allowed border-slate-100 bg-slate-50 opacity-60"
-                }`}
-              >
-                <input
-                  type="checkbox"
-                  name="room_id"
-                  value={r.id}
-                  defaultChecked={ruanganTerpilih.includes(r.id)}
-                  disabled={!tersedia}
-                  className="mt-1 h-4 w-4 accent-brand-700"
-                />
-                <span className="min-w-0">
-                  <span className="block font-semibold text-slate-800">
-                    {r.nama} <span className="font-mono text-xs text-slate-500">({r.kode})</span>
-                  </span>
-                  <span className="block text-xs text-slate-500">
-                    Kapasitas {r.kapasitas} orang{r.lokasi ? ` · ${r.lokasi}` : ""}
-                    {!tersedia ? ` · ${r.status}` : ""}
-                  </span>
-                  {r.fasilitas && <span className="block text-xs text-slate-500">{r.fasilitas}</span>}
-                </span>
-              </label>
-            );
-          })}
-        </div>
-        {ruangan.length === 0 && <p className="hint">Belum ada data ruangan.</p>}
-        </>}
+        <p className="alert-info">Ruangan yang dikunjungi akan disesuaikan oleh pemandu.</p>
       </fieldset>
 
       {/* ---- Penanggung jawab ---- */}
@@ -284,13 +237,12 @@ export default function FormPermohonan({
 
       <div className="flex flex-wrap gap-3">
         <SubmitButton className="btn-primary" loadingText="Menyimpan…">
-          {mode === "baru" ? "Simpan & Lanjut Isi Peserta" : "Simpan Perubahan"}
+          {mode === "baru" ? "Simpan Permohonan" : "Simpan Perubahan"}
         </SubmitButton>
       </div>
       {mode === "baru" && (
         <p className="hint">
-          Permohonan disimpan sebagai draft. Setelah data peserta dilengkapi, permohonan dapat
-          diajukan ke admin untuk diverifikasi.
+          Permohonan disimpan sebagai draft dan dapat diajukan ke admin untuk diverifikasi.
         </p>
       )}
     </form>
