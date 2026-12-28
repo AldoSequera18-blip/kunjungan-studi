@@ -24,7 +24,7 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
     { href: "/admin", label: "Dashboard" },
     { href: "/admin/permohonan", label: "Permohonan Kunjungan", badge: permohonanBaru },
     { href: "/admin/jadwal", label: "Jadwal Kunjungan" },
-    { href: "/admin/ruangan", label: "Ruangan" },
+    { href: "/admin/ruangan", label: "Ruangan & Fasilitas" },
     { href: "/admin/pengaduan", label: "Pengaduan Fasilitas", badge: pengaduanBaru },
     { href: "/admin/laporan", label: "Laporan & Rekap" },
     { href: "/admin/pengaturan", label: "Pengaturan" },
