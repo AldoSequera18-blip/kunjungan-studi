@@ -305,6 +305,41 @@ export async function aksiSimpanRuangan(_prev: FormState, fd: FormData): Promise
   return { success: `Ruangan ${nama} ditambahkan beserta QR Code-nya.` };
 }
 
+export async function aksiHapusRuangan(_prev: FormState, fd: FormData): Promise<FormState> {
+  const admin = await wajibAdmin();
+  const id = angka(fd, "id");
+  const ruangan = await db.prepare(`SELECT id, kode, nama FROM rooms WHERE id = ?`).get(id) as
+    | { id: number; kode: string; nama: string }
+    | undefined;
+  if (!ruangan) return { error: "Ruangan tidak ditemukan." };
+
+  const jadwal = (await db.prepare(
+    `SELECT COUNT(*) AS n FROM visit_schedules WHERE room_id = ?`
+  ).get(id) as { n: number }).n;
+  if (jadwal > 0) {
+    return { error: "Ruangan memiliki riwayat jadwal dan tidak dapat dihapus. Ubah statusnya menjadi Tidak Aktif." };
+  }
+  const pengaduan = (await db.prepare(
+    `SELECT COUNT(*) AS n FROM facility_reports WHERE room_id = ?`
+  ).get(id) as { n: number }).n;
+  if (pengaduan > 0) {
+    return { error: "Ruangan memiliki riwayat pengaduan dan tidak dapat dihapus. Ubah statusnya menjadi Tidak Aktif." };
+  }
+
+  await db.prepare(`DELETE FROM room_qr_codes WHERE room_id = ?`).run(id);
+  await db.prepare(`DELETE FROM rooms WHERE id = ?`).run(id);
+  await catatAudit({
+    userId: admin.id,
+    aktor: admin.nama,
+    aksi: "HAPUS_RUANGAN",
+    entitas: "ROOM",
+    entitasId: id,
+    detail: `${ruangan.kode} — ${ruangan.nama}`,
+  });
+  revalidatePath("/admin/ruangan");
+  return { success: `Ruangan ${ruangan.nama} dihapus dari database.` };
+}
+
 /** Menerbitkan ulang token QR Code suatu ruangan. */
 export async function aksiRegenerasiQr(_prev: FormState, fd: FormData): Promise<FormState> {
   const admin = await wajibAdmin();

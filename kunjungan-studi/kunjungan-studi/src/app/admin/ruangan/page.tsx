@@ -5,6 +5,7 @@ import { wajibAdmin } from "@/lib/auth";
 import type { Room, RoomQrCode } from "@/lib/types";
 import KartuQr from "./[id]/KartuQr";
 import FormRuangan from "./FormRuangan";
+import TombolHapusRuangan from "./TombolHapusRuangan";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "QR Pengaduan Fasilitas" };
@@ -51,7 +52,10 @@ export default async function HalamanQrPengaduanAdmin() {
               <p className="font-semibold text-slate-900">{r.nama} <span className="font-mono text-xs text-slate-500">({r.kode})</span></p>
               <p className="truncate text-xs text-slate-500">{r.fasilitas || "Belum ada fasilitas"} · {r.status}</p>
             </div>
-            <Link href={`/admin/ruangan/${r.id}`} className="btn-secondary btn-sm">Kelola</Link>
+            <div className="flex shrink-0 items-start gap-2">
+              <Link href={`/admin/ruangan/${r.id}`} className="btn-secondary btn-sm">Kelola</Link>
+              <TombolHapusRuangan id={r.id} nama={r.nama} />
+            </div>
           </div>)}
         </div> : <p className="hint px-5 py-6">Belum ada ruangan.</p>}
       </section>
