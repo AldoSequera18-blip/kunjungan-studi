@@ -18,14 +18,6 @@ const FAQ = [
     j: "Ruangan ditetapkan oleh admin saat penjadwalan, dengan mempertimbangkan jumlah peserta, kapasitas ruangan, dan ketersediaan. Sistem mencegah dua kelompok menggunakan satu ruangan pada waktu yang bersamaan.",
   },
   {
-    t: "Bagaimana cara peserta melakukan daftar hadir?",
-    j: "Saat memasuki ruangan, peserta membuka halaman daftar hadir ruangan tersebut, memilih namanya dari daftar peserta atau memasukkan nomor kunjungan, lalu check-in tercatat beserta waktunya.",
-  },
-  {
-    t: "Apa bedanya QR Code pengaduan dan QR Code daftar hadir?",
-    j: "Keduanya dibedakan agar fungsinya jelas. QR Code pengaduan mengarah ke formulir pengaduan fasilitas ruangan, sedangkan QR Code daftar hadir mengarah ke halaman check-in peserta pada ruangan tersebut.",
-  },
-  {
     t: "Apakah pengaduan fasilitas boleh anonim?",
     j: "Formulir menyediakan pilihan anonim. Penerapan kebijakan anonim mengikuti ketentuan resmi Balai.",
   },

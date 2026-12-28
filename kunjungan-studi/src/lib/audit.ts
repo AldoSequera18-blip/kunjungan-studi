@@ -2,7 +2,7 @@ import { db } from "./db";
 
 /**
  * Mencatat aktivitas penting ke audit_logs — Bab 39 dokumen analisis.
- * Contoh aksi: BUAT_PERMOHONAN, UBAH_STATUS, BUAT_JADWAL, CHECKIN,
+ * Contoh aksi: BUAT_PERMOHONAN, UBAH_STATUS, BUAT_JADWAL,
  * BUAT_PENGADUAN, TINDAK_LANJUT, LOGIN, LOGOUT.
  */
 export async function catatAudit(params: {

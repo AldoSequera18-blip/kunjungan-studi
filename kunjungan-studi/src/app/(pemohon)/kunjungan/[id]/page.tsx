@@ -11,7 +11,7 @@ import {
   warnaStatusJadwal,
   warnaStatusPermohonan,
 } from "@/lib/utils";
-import type { Attendance, Room, VisitApplication, Visitor } from "@/lib/types";
+import type { VisitApplication, Visitor } from "@/lib/types";
 import FormPermohonan from "../FormPermohonan";
 import PanelPeserta from "./PanelPeserta";
 import AksiPermohonan from "./AksiPermohonan";
@@ -46,24 +46,12 @@ export default async function DetailKunjungan({ params }: { params: Promise<{ id
     lokasi: string | null;
   })[];
 
-  const kehadiran = await db
-    .prepare(
-      `SELECT t.*, r.nama AS nama_ruangan FROM attendance t
-         JOIN rooms r ON r.id = t.room_id
-        WHERE t.application_id = ? ORDER BY t.checkin_at DESC`
-    )
-    .all(id) as (Attendance & { nama_ruangan: string })[];
-
   const surat = await db
     .prepare(
       `SELECT id, nama_file, created_at FROM documents
         WHERE application_id = ? AND jenis = 'SURAT_PERMOHONAN' ORDER BY id DESC LIMIT 1`
     )
     .get(id) as { id: number; nama_file: string; created_at: string } | undefined;
-
-  const semuaRuangan = await db
-    .prepare(`SELECT * FROM rooms WHERE status != 'TIDAK_AKTIF' ORDER BY kode`)
-    .all() as Room[];
 
   const bolehUbahData = ["DRAFT", "PERLU_PERBAIKAN"].includes(app.status);
   const bolehUbahPeserta = !["SELESAI", "DIBATALKAN", "DITOLAK", "BERLANGSUNG"].includes(app.status);
@@ -106,7 +94,7 @@ export default async function DetailKunjungan({ params }: { params: Promise<{ id
           <p className="font-semibold">Permohonan diterima</p>
           <p className="mt-1">
             {app.alasan_keputusan ||
-              "Silakan periksa jadwal dan ruangan yang telah ditetapkan admin Balai."}
+              "Silakan periksa jadwal kunjungan. Ruangan yang dikunjungi disesuaikan oleh pemandu."}
           </p>
         </div>
       )}
@@ -145,15 +133,14 @@ export default async function DetailKunjungan({ params }: { params: Promise<{ id
         )}
       </section>
 
-      {/* ---- Jadwal & ruangan ---- */}
+      {/* ---- Jadwal kunjungan ---- */}
       {app.jenis_kunjungan === "RESMI" && <section className="card">
         <div className="border-b border-slate-100 px-5 py-4">
-          <h2 className="section-title">Jadwal &amp; Pembagian Ruangan</h2>
+          <h2 className="section-title">Jadwal Kunjungan</h2>
         </div>
         {jadwal.length === 0 ? (
           <p className="px-5 py-8 text-center text-sm text-slate-500">
-            Belum ada jadwal dan ruangan yang dipilih. Pilih ruangan pada bagian Ubah Data
-            Permohonan di bawah, lalu ajukan ke admin.
+            Jadwal kunjungan akan ditetapkan setelah permohonan diverifikasi. Ruangan yang dikunjungi disesuaikan oleh pemandu.
           </p>
         ) : (
           <div className="overflow-x-auto">
@@ -162,7 +149,6 @@ export default async function DetailKunjungan({ params }: { params: Promise<{ id
                 <tr>
                   <th>Tanggal</th>
                   <th>Waktu</th>
-                  <th>Ruangan</th>
                   <th>Penanggung Jawab</th>
                   <th>Status</th>
                 </tr>
@@ -175,13 +161,6 @@ export default async function DetailKunjungan({ params }: { params: Promise<{ id
                     </td>
                     <td className="whitespace-nowrap">
                       {rentangWaktu(j.waktu_mulai, j.waktu_selesai)}
-                    </td>
-                    <td>
-                      {j.nama_ruangan}
-                      <span className="block text-xs text-slate-500">
-                        {j.kode_ruangan}
-                        {j.lokasi ? ` · ${j.lokasi}` : ""}
-                      </span>
                     </td>
                     <td>{j.penanggung_jawab ?? "-"}</td>
                     <td>
@@ -203,38 +182,6 @@ export default async function DetailKunjungan({ params }: { params: Promise<{ id
       {/* ---- Peserta ---- */}
       <PanelPeserta applicationId={app.id} peserta={peserta} bolehUbah={bolehUbahPeserta} />
 
-      {/* ---- Riwayat kehadiran ---- */}
-      {kehadiran.length > 0 && (
-        <section className="card">
-          <div className="border-b border-slate-100 px-5 py-4">
-            <h2 className="section-title">Riwayat Daftar Hadir ({kehadiran.length})</h2>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Nama Peserta</th>
-                  <th>Ruangan</th>
-                  <th>Check-in</th>
-                  <th>Check-out</th>
-                </tr>
-              </thead>
-              <tbody>
-                {kehadiran.map((k) => (
-                  <tr key={k.id}>
-                    <td className="font-medium text-slate-900">{k.nama_peserta}</td>
-                    <td>{k.nama_ruangan}</td>
-                    <td className="whitespace-nowrap">{formatTanggalWaktu(k.checkin_at)}</td>
-                    <td className="whitespace-nowrap">
-                      {k.checkout_at ? formatTanggalWaktu(k.checkout_at) : "-"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
 
       {/* ---- Tindakan ---- */}
       <AksiPermohonan
@@ -250,8 +197,6 @@ export default async function DetailKunjungan({ params }: { params: Promise<{ id
           <FormPermohonan
             mode="ubah"
             data={app}
-            ruangan={semuaRuangan}
-            ruanganTerpilih={jadwal.filter((j) => j.status === "DIUSULKAN").map((j) => j.room_id)}
           />
         </section>
       )}

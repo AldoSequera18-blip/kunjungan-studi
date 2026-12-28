@@ -59,7 +59,7 @@ export interface Room {
 export interface RoomQrCode {
   id: number;
   room_id: number;
-  tipe: "PENGADUAN" | "ABSENSI";
+  tipe: "PENGADUAN";
   token: string;
   aktif: number;
   created_at: string;
@@ -112,19 +112,6 @@ export interface VisitSchedule {
   catatan: string | null;
   created_by: number | null;
   created_at: string;
-}
-
-export interface Attendance {
-  id: number;
-  schedule_id: number;
-  application_id: number;
-  room_id: number;
-  visitor_id: number | null;
-  nama_peserta: string;
-  metode: "PILIH_NAMA" | "KODE_KUNJUNGAN" | "QR";
-  checkin_at: string;
-  checkout_at: string | null;
-  catatan: string | null;
 }
 
 export interface FacilityReport {

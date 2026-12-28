@@ -15,7 +15,7 @@ const sql = postgres(url, {
 
 const expectedTables = [
   "users", "sessions", "rooms", "room_qr_codes", "visit_applications",
-  "documents", "visitors", "visit_schedules", "attendance",
+  "documents", "visitors", "visit_schedules",
   "facility_reports", "report_actions", "notifications", "audit_logs",
 ];
 

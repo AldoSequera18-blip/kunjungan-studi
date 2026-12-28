@@ -101,7 +101,7 @@ export default function FormRuangan({ data }: { data?: Room }) {
 
       {!data && (
         <p className="hint">
-          QR Code pengaduan dan QR Code daftar hadir dibuat otomatis untuk ruangan baru.
+          QR Code pengaduan fasilitas dibuat otomatis untuk ruangan baru.
         </p>
       )}
     </form>

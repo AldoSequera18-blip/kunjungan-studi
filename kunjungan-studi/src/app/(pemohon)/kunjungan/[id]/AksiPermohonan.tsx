@@ -52,7 +52,7 @@ export default function AksiPermohonan({
 
       {bisaDiajukan && (
         <p className="hint mt-3">
-          Pastikan data kelompok dan daftar peserta sudah lengkap sebelum diajukan.
+          Pastikan data kelompok dan tujuan kunjungan sudah lengkap sebelum diajukan.
         </p>
       )}
     </section>

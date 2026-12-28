@@ -24,7 +24,6 @@ export default async function HalamanPengaturan({ searchParams }: { searchParams
     ["QR Code aktif", await hitung(`SELECT COUNT(*) AS n FROM room_qr_codes WHERE aktif = 1`)],
     ["Permohonan", await hitung(`SELECT COUNT(*) AS n FROM visit_applications`)],
     ["Jadwal", await hitung(`SELECT COUNT(*) AS n FROM visit_schedules`)],
-    ["Catatan kehadiran", await hitung(`SELECT COUNT(*) AS n FROM attendance`)],
     ["Pengaduan", await hitung(`SELECT COUNT(*) AS n FROM facility_reports`)],
     ["Catatan audit", await hitung(`SELECT COUNT(*) AS n FROM audit_logs`)],
   ] as const;

@@ -26,8 +26,6 @@ const WARNA_AKSI: Record<string, string> = {
   MULAI_VERIFIKASI: "badge-amber",
   KEPUTUSAN_PERMOHONAN: "badge-purple",
   BUAT_JADWAL: "badge-purple",
-  CHECKIN: "badge-green",
-  CHECKOUT: "badge-green",
   BUAT_PENGADUAN: "badge-red",
   TINDAK_LANJUT_PENGADUAN: "badge-amber",
 };
@@ -76,7 +74,7 @@ export default async function HalamanAuditLog({
         <h1 className="text-2xl font-bold text-slate-900">Audit Log</h1>
         <p className="mt-1 text-sm text-slate-600">
           Riwayat aktivitas penting: pembuatan permohonan, perubahan status, penjadwalan,
-          pencatatan kehadiran, pengaduan, dan tindakan admin.
+          pengaduan dan tindakan admin.
         </p>
       </header>
 

@@ -27,7 +27,7 @@ export default async function DetailRuanganAdmin({ params }: { params: Promise<{
   if (!room) notFound();
 
   const qrCodes = await db
-    .prepare(`SELECT * FROM room_qr_codes WHERE room_id = ? ORDER BY tipe`)
+    .prepare(`SELECT * FROM room_qr_codes WHERE room_id = ? AND tipe = 'PENGADUAN'`)
     .all(id) as RoomQrCode[];
 
   const jadwal = await db
@@ -85,8 +85,8 @@ export default async function DetailRuanganAdmin({ params }: { params: Promise<{
 
       {/* ---- QR Code ---- */}
       <section>
-        <h2 className="section-title mb-3">QR Code Ruangan</h2>
-        <div className="grid gap-5 md:grid-cols-2">
+        <h2 className="section-title mb-3">QR Code Pengaduan Fasilitas</h2>
+        <div className="grid gap-5">
           {qrCodes.map((q) => (
             <KartuQr
               key={q.id}

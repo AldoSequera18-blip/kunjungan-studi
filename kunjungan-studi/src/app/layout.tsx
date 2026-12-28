@@ -7,7 +7,7 @@ export const metadata: Metadata = {
     template: "%s · Tilik Pustaka",
   },
   description:
-    "Sistem Informasi Manajemen Kunjungan Studi pada Balai Layanan Perpustakaan DPAD DIY: informasi layanan, pendaftaran kelompok, verifikasi, penjadwalan, daftar hadir per ruangan, dan pengaduan fasilitas melalui QR Code.",
+    "Sistem Informasi Manajemen Kunjungan Studi pada Balai Layanan Perpustakaan DPAD DIY: informasi layanan, pendaftaran kelompok, verifikasi, penjadwalan, dan pengaduan fasilitas melalui QR Code.",
 };
 
 export const viewport: Viewport = {

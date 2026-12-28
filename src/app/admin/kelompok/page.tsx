@@ -22,7 +22,6 @@ interface BarisKelompok {
   terdaftar: number;
   pendamping: number;
   jumlah_jadwal: number;
-  jumlah_hadir: number;
 }
 
 /** Modul Kelompok & Peserta — Bab 32 dokumen analisis. */
@@ -42,8 +41,7 @@ export default async function HalamanKelompokAdmin({
               u.nama AS nama_pemohon, u.email, u.telepon,
               (SELECT COUNT(*) FROM visitors v WHERE v.application_id = a.id) AS terdaftar,
               (SELECT COUNT(*) FROM visitors v WHERE v.application_id = a.id AND v.jenis = 'PENDAMPING') AS pendamping,
-              (SELECT COUNT(*) FROM visit_schedules s WHERE s.application_id = a.id) AS jumlah_jadwal,
-              (SELECT COUNT(*) FROM attendance t WHERE t.application_id = a.id) AS jumlah_hadir
+              (SELECT COUNT(*) FROM visit_schedules s WHERE s.application_id = a.id) AS jumlah_jadwal
          FROM visit_applications a JOIN users u ON u.id = a.user_id
         WHERE a.status != 'DRAFT'
         ORDER BY a.created_at DESC`
@@ -66,7 +64,7 @@ export default async function HalamanKelompokAdmin({
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Kelompok &amp; Peserta</h1>
           <p className="mt-1 text-sm text-slate-600">
-            Data pemohon, kelompok, jumlah peserta, jadwal, dan riwayat kehadiran.
+            Data pemohon, kelompok, jumlah peserta, dan jadwal.
           </p>
         </div>
         <form method="get" className="flex gap-2">
@@ -105,7 +103,6 @@ export default async function HalamanKelompokAdmin({
                   ["Peserta", `${k.terdaftar}/${k.jumlah_peserta}`],
                   ["Pendamping", String(k.pendamping)],
                   ["Jadwal", String(k.jumlah_jadwal)],
-                  ["Check-in", String(k.jumlah_hadir)],
                 ].map(([label, nilai]) => (
                   <div key={label} className="rounded-lg bg-slate-50 px-3 py-2">
                     <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">

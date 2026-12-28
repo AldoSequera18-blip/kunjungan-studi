@@ -76,7 +76,7 @@ export default function LayoutPublik({ children }: { children: React.ReactNode }
               </p>
               <p className="mt-2 text-sm text-brand-300">
                 Sistem Informasi Manajemen Kunjungan Studi — pendaftaran,
-                penjadwalan, daftar hadir per ruangan, dan pengaduan fasilitas.
+                penjadwalan dan pengaduan fasilitas.
               </p>
             </div>
             <div>

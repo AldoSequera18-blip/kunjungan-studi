@@ -54,9 +54,7 @@ export default function PanelVerifikasi({
       {bisaKeputusan && (
         <form action={aksiKeputusan} className="space-y-4 border-t border-slate-100 pt-4">
           <input type="hidden" name="id" value={id} />
-          {jenisKunjungan === "TIDAK_RESMI" && (
-            <p className="alert-info">Kunjungan mandiri tidak memerlukan pilihan ruangan. Keputusan dapat langsung disimpan dari panel ini.</p>
-          )}
+          <p className="alert-info">Ruangan yang dikunjungi disesuaikan oleh pemandu. Maksimal dua kunjungan dari instansi berbeda dapat berlangsung pada tanggal dan rentang waktu yang bertumpang tindih.</p>
 
           <div>
             <label className="label" htmlFor="keputusan">Keputusan *</label>

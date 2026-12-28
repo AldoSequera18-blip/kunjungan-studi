@@ -11,7 +11,7 @@ import {
   warnaStatusJadwal,
   warnaStatusPermohonan,
 } from "@/lib/utils";
-import type { Attendance, Room, VisitApplication, Visitor } from "@/lib/types";
+import type { VisitApplication } from "@/lib/types";
 import PanelVerifikasi from "./PanelVerifikasi";
 
 export const dynamic = "force-dynamic";
@@ -38,10 +38,6 @@ export default async function DetailPermohonanAdmin({ params }: { params: Promis
     | undefined;
   if (!app) notFound();
 
-  const peserta = await db
-    .prepare(`SELECT * FROM visitors WHERE application_id = ? ORDER BY jenis DESC, nama`)
-    .all(id) as Visitor[];
-
   const dokumen = await db
     .prepare(`SELECT * FROM documents WHERE application_id = ? ORDER BY created_at`)
     .all(id) as { id: number; jenis: string; nama_file: string; url: string | null }[];
@@ -57,14 +53,6 @@ export default async function DetailPermohonanAdmin({ params }: { params: Promis
     kode_ruangan: string;
     kapasitas: number;
   })[];
-
-  const kehadiran = await db
-    .prepare(
-      `SELECT t.*, r.nama AS nama_ruangan FROM attendance t JOIN rooms r ON r.id = t.room_id
-        WHERE t.application_id = ? ORDER BY t.checkin_at DESC`
-    )
-    .all(id) as (Attendance & { nama_ruangan: string })[];
-
 
 
   return (
@@ -116,7 +104,6 @@ export default async function DetailPermohonanAdmin({ params }: { params: Promis
               {[
                 ["Jenis Instansi", app.jenis_instansi ?? "-"],
                 ["Jumlah Peserta Diajukan", `${app.jumlah_peserta} orang`],
-                ["Peserta Terdaftar", `${peserta.length} orang`],
                 ["Tanggal Diusulkan", formatTanggal(app.tanggal_usulan)],
                 ["Waktu Diusulkan", rentangWaktu(app.waktu_mulai_usulan, app.waktu_selesai_usulan)],
                 ["Diajukan Pada", formatTanggalWaktu(app.created_at)],
@@ -144,50 +131,6 @@ export default async function DetailPermohonanAdmin({ params }: { params: Promis
               </div>
             )}
 
-            {peserta.length < app.jumlah_peserta && (
-              <p className="alert-warning mt-4">
-                Daftar peserta belum lengkap: {peserta.length} dari {app.jumlah_peserta} orang.
-              </p>
-            )}
-          </section>
-
-          {/* Daftar peserta */}
-          <section className="card">
-            <div className="border-b border-slate-100 px-5 py-4">
-              <h2 className="section-title">Daftar Peserta ({peserta.length})</h2>
-            </div>
-            {peserta.length === 0 ? (
-              <p className="px-5 py-8 text-center text-sm text-slate-500">
-                Pemohon belum mengisi daftar peserta.
-              </p>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="table">
-                  <thead>
-                    <tr>
-                      <th className="w-10">#</th>
-                      <th>Nama</th>
-                      <th>Identitas</th>
-                      <th>Jenis</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {peserta.map((p, i) => (
-                      <tr key={p.id}>
-                        <td className="text-slate-400">{i + 1}</td>
-                        <td className="font-medium text-slate-900">{p.nama}</td>
-                        <td>{p.identitas ?? "-"}</td>
-                        <td>
-                          <span className={p.jenis === "PENDAMPING" ? "badge-purple" : "badge-slate"}>
-                            {p.jenis === "PENDAMPING" ? "Pendamping" : "Peserta"}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
           </section>
 
           {/* Dokumen hanya diwajibkan pada kunjungan resmi */}
@@ -265,50 +208,17 @@ export default async function DetailPermohonanAdmin({ params }: { params: Promis
 
             {jadwal.length === 0 ? (
               <p className="px-5 py-8 text-center text-sm text-slate-500">
-                Pemohon belum memilih jadwal dan ruangan.
+                Belum ada pembagian ruangan. Ruangan yang dikunjungi disesuaikan oleh pemandu.
               </p>
             ) : (
               jadwal.some((j) => j.status === "DIUSULKAN") && (
                 <p className="border-t border-slate-100 px-5 py-4 text-sm text-slate-600">
-                  Jadwal dan ruangan dipilih oleh pemohon. Admin cukup memverifikasi dan memutuskan
-                  (terima, minta perbaikan, atau tolak) melalui panel verifikasi.
+                  Ruangan yang dikunjungi disesuaikan oleh pemandu.
                 </p>
               )
             )}
           </section>}
 
-          {/* Kehadiran */}
-          {kehadiran.length > 0 && (
-            <section className="card">
-              <div className="border-b border-slate-100 px-5 py-4">
-                <h2 className="section-title">Daftar Hadir ({kehadiran.length})</h2>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="table">
-                  <thead>
-                    <tr>
-                      <th>Nama Peserta</th>
-                      <th>Ruangan</th>
-                      <th>Check-in</th>
-                      <th>Check-out</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {kehadiran.map((k) => (
-                      <tr key={k.id}>
-                        <td className="font-medium text-slate-900">{k.nama_peserta}</td>
-                        <td>{k.nama_ruangan}</td>
-                        <td className="whitespace-nowrap">{formatTanggalWaktu(k.checkin_at)}</td>
-                        <td className="whitespace-nowrap">
-                          {k.checkout_at ? formatTanggalWaktu(k.checkout_at) : "-"}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          )}
         </div>
 
         {/* ---- Kolom kanan: tindakan ---- */}
@@ -345,10 +255,8 @@ export default async function DetailPermohonanAdmin({ params }: { params: Promis
             <ul className="mt-3 space-y-2 text-sm text-slate-600">
               {[
                 ["Data pemohon lengkap", !!app.telepon_pj || !!app.telepon],
-                ["Daftar peserta lengkap", peserta.length >= app.jumlah_peserta],
                 ["Tujuan kunjungan jelas", app.tujuan.length > 15],
                 ["Tanggal & waktu valid", app.waktu_selesai_usulan > app.waktu_mulai_usulan],
-                ...(app.jenis_kunjungan === "RESMI" ? [["Jadwal & ruangan dipilih pemohon", jadwal.some((j) => j.status !== "DIBATALKAN")]] : []),
               ].map(([label, ok]) => (
                 <li key={label as string} className="flex items-start gap-2">
                   <span className={ok ? "text-emerald-600" : "text-amber-500"}>{ok ? "✓" : "•"}</span>
