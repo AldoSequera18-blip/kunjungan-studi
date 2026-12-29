@@ -146,14 +146,21 @@ export default async function DetailPengaduanAdmin({ params }: { params: Promise
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   Foto / Bukti
                 </p>
-                <a
-                  href={p.foto_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-1 inline-block break-all text-sm text-brand-700 hover:underline"
-                >
-                  {p.foto_url}
-                </a>
+                {/^data:image\/(?:jpeg|png|webp);base64,/.test(p.foto_url) ? (
+                  <a href={p.foto_url} target="_blank" rel="noreferrer" className="mt-2 inline-block">
+                    <img src={p.foto_url} alt="Foto bukti pengaduan" className="max-h-80 max-w-full rounded-lg border border-slate-200 object-contain" />
+                    <span className="mt-1 block text-xs text-brand-700 hover:underline">Buka foto ukuran penuh</span>
+                  </a>
+                ) : (
+                  <a
+                    href={p.foto_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-1 inline-block break-all text-sm text-brand-700 hover:underline"
+                  >
+                    {p.foto_url}
+                  </a>
+                )}
               </div>
             )}
           </section>

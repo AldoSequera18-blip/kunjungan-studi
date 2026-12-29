@@ -42,7 +42,7 @@ export default function FormPengaduan({
   }
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form action={formAction} encType="multipart/form-data" className="space-y-4">
       <input type="hidden" name="token" value={token} />
       {state?.error && <p className="alert-error">{state.error}</p>}
 
@@ -89,8 +89,16 @@ export default function FormPengaduan({
       </div>
 
       <div>
-        <label className="label" htmlFor="foto_url">Tautan Foto/Bukti (opsional)</label>
-        <input id="foto_url" name="foto_url" className="input" placeholder="https://..." />
+        <label className="label" htmlFor="foto">Foto/Bukti (opsional)</label>
+        <input
+          id="foto"
+          name="foto"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          capture="environment"
+          className="input file:mr-3 file:rounded-md file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:font-semibold file:text-brand-700"
+        />
+        <p className="hint">Pilih foto dari galeri atau perangkat Anda. Format JPG, PNG, atau WEBP, maksimal 2 MB.</p>
       </div>
 
       <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
