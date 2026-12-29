@@ -35,6 +35,17 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     return new NextResponse("Tidak diizinkan", { status: 403 });
   }
 
+  const inline = /^data:([\w.+-]+\/[\w.+-]+);base64,([A-Za-z0-9+/]*={0,2})$/.exec(dok.berkas);
+  if (inline) {
+    return new NextResponse(Buffer.from(inline[2], "base64"), {
+      headers: {
+        "Content-Type": inline[1],
+        "Content-Disposition": `inline; filename*=UTF-8''${encodeURIComponent(dok.nama_file)}`,
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  }
+
   const file = path.join(process.cwd(), "data", "surat", path.basename(dok.berkas));
   if (!fs.existsSync(file)) return new NextResponse("Berkas hilang", { status: 404 });
 

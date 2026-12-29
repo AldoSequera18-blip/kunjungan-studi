@@ -227,9 +227,10 @@ Notifikasi real-time, export Excel/PDF, statistik lanjutan,
 penilaian pengalaman kunjungan, integrasi
 WhatsApp/email, multi-role admin, dan integrasi IoT/sensor fasilitas.
 
-Unggah berkas dokumen saat ini disiapkan strukturnya (tabel `documents` dan
-folder `public/uploads/`) namun belum memiliki antarmuka unggah, karena status
-wajib/tidaknya dokumen masih perlu dikonfirmasi Balai.
+Surat kunjungan diunggah sebagai PDF, DOC, atau DOCX maksimal 5 MB. Isi berkas
+disimpan di PostgreSQL supaya tetap tersedia pada deployment serverless seperti
+Vercel; berkas lama yang disimpan di disk lokal tetap dapat dibaca pada server
+yang memiliki volume data persisten.
 
 ---
 
@@ -250,8 +251,8 @@ Lihat bagian 2 â€” atur `PUBLIC_BASE_URL` ke alamat IP komputer.
 
 Akses melalui jaringan mana pun memerlukan server/VPS dengan IP publik dan domain. Konfigurasi
 `Dockerfile`, `docker-compose.yml`, dan `Caddyfile` menjalankan aplikasi dengan HTTPS otomatis,
-Node.js 20, serta volume persisten untuk berkas unggahan. Database PostgreSQL berada di Supabase.
-Jangan deploy aplikasi ini sebagai fungsi serverless dengan filesystem sementara.
+Node.js 20 dan database PostgreSQL Supabase. Berkas surat baru disimpan di database,
+sehingga upload tidak bergantung pada filesystem persisten server.
 
 1. Siapkan VPS Linux dengan Docker Engine dan Docker Compose Plugin. Arahkan DNS `A` domain ke IP VPS.
 2. Buka port masuk `80/tcp` dan `443/tcp` pada firewall VPS/provider.

@@ -66,6 +66,11 @@ function validasiPermohonan(fd: FormData): string | null {
 
 const DIR_SURAT = path.join(process.cwd(), "data", "surat");
 const EKSTENSI_SURAT = [".pdf", ".doc", ".docx"];
+const MIME_SURAT: Record<string, string> = {
+  ".pdf": "application/pdf",
+  ".doc": "application/msword",
+  ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+};
 const MAKS_SURAT = 5 * 1024 * 1024;
 const STATUS_TERKUNCI = ["SELESAI", "DIBATALKAN", "DITOLAK"];
 
@@ -85,7 +90,7 @@ async function hapusSuratLama(applicationId: number) {
     .prepare(`SELECT id, berkas FROM documents WHERE application_id = ? AND jenis = 'SURAT_PERMOHONAN'`)
     .all(applicationId) as { id: number; berkas: string | null }[];
   for (const l of lama) {
-    if (l.berkas) {
+    if (l.berkas && !l.berkas.startsWith("data:")) {
       try {
         fs.unlinkSync(path.join(DIR_SURAT, path.basename(l.berkas)));
       } catch {
@@ -98,10 +103,10 @@ async function hapusSuratLama(applicationId: number) {
 
 /** Menyimpan surat; satu surat per permohonan, unggahan baru menggantikan yang lama. */
 async function simpanSurat(applicationId: number, file: File) {
-  fs.mkdirSync(DIR_SURAT, { recursive: true });
   const ext = path.extname(file.name).toLowerCase();
-  const berkas = `${applicationId}-${Date.now()}${ext}`;
-  fs.writeFileSync(path.join(DIR_SURAT, berkas), Buffer.from(await file.arrayBuffer()));
+  const mime = MIME_SURAT[ext];
+  if (!mime) throw new Error("Format surat tidak didukung.");
+  const berkas = `data:${mime};base64,${Buffer.from(await file.arrayBuffer()).toString("base64")}`;
 
   await hapusSuratLama(applicationId);
   const info = await db
@@ -432,7 +437,12 @@ export async function aksiUnggahSurat(_prev: FormState, fd: FormData): Promise<F
   if (typeof file === "string") return { error: file };
   if (!file) return { error: "Pilih berkas surat terlebih dahulu." };
 
-  await simpanSurat(id, file);
+  try {
+    await simpanSurat(id, file);
+  } catch (error) {
+    console.error("Gagal menyimpan surat kunjungan", error);
+    return { error: "Surat gagal disimpan. Silakan coba lagi." };
+  }
 
   await catatAudit({
     userId: user.id,
