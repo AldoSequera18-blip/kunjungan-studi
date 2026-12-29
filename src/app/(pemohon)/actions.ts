@@ -23,6 +23,14 @@ import { validasiKuotaKunjungan } from "@/lib/validasi-kuota-kunjungan";
 /** Status permohonan yang masih boleh diubah oleh pemohon — Bab 26. */
 const BOLEH_DIUBAH = ["DRAFT", "PERLU_PERBAIKAN"];
 
+function waktuDariForm(fd: FormData, nama: string): string {
+  const waktu = teks(fd, nama);
+  // Kolom TIME dari beberapa database dikirim kembali sebagai HH:mm:ss.
+  return /^([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$/.test(waktu)
+    ? waktu.slice(0, 5)
+    : waktu;
+}
+
 async function ambilPermohonanMilikSaya(id: number, userId: number): Promise<VisitApplication | undefined> {
   // Aturan Bisnis no. 2: pemohon hanya melihat data yang menjadi kewenangannya
   return await db
@@ -40,8 +48,8 @@ function validasiPermohonan(fd: FormData): string | null {
   const jumlah = angka(fd, "jumlah_peserta");
   const tujuan = teks(fd, "tujuan");
   const tanggal = teks(fd, "tanggal_usulan");
-  const mulai = teks(fd, "waktu_mulai_usulan");
-  const selesai = teks(fd, "waktu_selesai_usulan");
+  const mulai = waktuDariForm(fd, "waktu_mulai_usulan");
+  const selesai = waktuDariForm(fd, "waktu_selesai_usulan");
   const teleponPj = teks(fd, "telepon_pj");
 
   if (!namaKelompok || !asalInstansi || !tujuan) {
@@ -151,8 +159,8 @@ export async function aksiBuatPermohonan(_prev: FormState, fd: FormData): Promis
       angka(fd, "jumlah_peserta"),
       teks(fd, "tujuan"),
       teks(fd, "tanggal_usulan"),
-      teks(fd, "waktu_mulai_usulan"),
-      teks(fd, "waktu_selesai_usulan"),
+      waktuDariForm(fd, "waktu_mulai_usulan"),
+      waktuDariForm(fd, "waktu_selesai_usulan"),
       teks(fd, "penanggung_jawab") || user.nama,
       teks(fd, "telepon_pj") || user.telepon,
       jenisKunjungan === "RESMI" ? teks(fd, "catatan") || null : null,
@@ -204,8 +212,8 @@ export async function aksiUbahPermohonan(_prev: FormState, fd: FormData): Promis
     angka(fd, "jumlah_peserta"),
     teks(fd, "tujuan"),
     teks(fd, "tanggal_usulan"),
-    teks(fd, "waktu_mulai_usulan"),
-    teks(fd, "waktu_selesai_usulan"),
+    waktuDariForm(fd, "waktu_mulai_usulan"),
+    waktuDariForm(fd, "waktu_selesai_usulan"),
     teks(fd, "penanggung_jawab") || null,
     teks(fd, "telepon_pj") || null,
     jenisKunjungan === "RESMI" ? teks(fd, "catatan") || null : null,

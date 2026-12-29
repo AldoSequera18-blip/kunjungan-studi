@@ -6,6 +6,13 @@ import SubmitButton from "@/components/SubmitButton";
 import { JENIS_INSTANSI, type FormState, type VisitApplication } from "@/lib/types";
 import { aksiBuatPermohonan, aksiUbahPermohonan } from "../actions";
 
+function waktuUntukInput(waktu: string | null | undefined, fallback: string): string {
+  const nilai = waktu || fallback;
+  return /^([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$/.test(nilai)
+    ? nilai.slice(0, 5)
+    : nilai;
+}
+
 export default function FormPermohonan({
   mode,
   data,
@@ -142,7 +149,7 @@ export default function FormPermohonan({
               name="waktu_mulai_usulan"
               type="time"
               className="input"
-              defaultValue={data?.waktu_mulai_usulan ?? "09:00"}
+              defaultValue={waktuUntukInput(data?.waktu_mulai_usulan, "09:00")}
               required
             />
           </div>
@@ -153,7 +160,7 @@ export default function FormPermohonan({
               name="waktu_selesai_usulan"
               type="time"
               className="input"
-              defaultValue={data?.waktu_selesai_usulan ?? "11:00"}
+              defaultValue={waktuUntukInput(data?.waktu_selesai_usulan, "11:00")}
               required
             />
           </div>
