@@ -45,7 +45,7 @@ export default async function HalamanJadwalPemohon({ searchParams }: { searchPar
          FROM visit_schedules s
          JOIN visit_applications a ON a.id = s.application_id
          JOIN rooms r ON r.id = s.room_id
-        WHERE a.user_id = ? OR s.status IN ('TERJADWAL', 'BERLANGSUNG', 'SELESAI')
+        WHERE a.user_id = ? OR s.status IN ('DIUSULKAN', 'TERJADWAL', 'BERLANGSUNG', 'SELESAI')
         ORDER BY s.tanggal DESC, s.waktu_mulai DESC`
     )
     .all(user.id) as BarisJadwal[];
@@ -101,11 +101,12 @@ export default async function HalamanJadwalPemohon({ searchParams }: { searchPar
             waktu_mulai_usulan, waktu_selesai_usulan, status
        FROM visit_applications a
       WHERE status != 'DRAFT'
+        AND (user_id = ? OR status NOT IN ('DITOLAK', 'DIBATALKAN'))
         AND NOT EXISTS (
           SELECT 1 FROM visit_schedules s
            WHERE s.application_id = a.id
         )
-        AND (user_id = ? OR (jenis_kunjungan = 'TIDAK_RESMI' AND status != 'DIBATALKAN'))`
+      `
   ).all(user.id) as { id: number; nomor: string; nama_kelompok: string; user_id: number; jenis_kunjungan: string; tanggal_usulan: string; waktu_mulai_usulan: string; waktu_selesai_usulan: string; status: string }[];
   events.push(...ajuanBelumTerjadwal.map((k) => {
     const milikSaya = k.user_id === user.id;
@@ -118,7 +119,7 @@ export default async function HalamanJadwalPemohon({ searchParams }: { searchPar
       statusClass: warna, href: milikSaya ? `/kunjungan/${k.id}` : undefined,
       info: milikSaya
         ? ["Ajuan kunjungan · belum memiliki jadwal yang ditetapkan."]
-        : ["Kunjungan mandiri · tanpa ruangan"],
+        : [k.jenis_kunjungan === "TIDAK_RESMI" ? "Kunjungan mandiri · tanpa ruangan" : "Tanggal usulan kunjungan resmi"],
       sesi: [{ id: -k.id, waktu, ruangan: k.jenis_kunjungan === "TIDAK_RESMI" ? "Tidak menggunakan ruangan" : "Tanggal dan waktu usulan", statusLabel: label, statusClass: warna }],
     };
   }));
