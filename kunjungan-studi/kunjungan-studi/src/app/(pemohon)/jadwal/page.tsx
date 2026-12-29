@@ -45,7 +45,7 @@ export default async function HalamanJadwalPemohon({ searchParams }: { searchPar
          FROM visit_schedules s
          JOIN visit_applications a ON a.id = s.application_id
          JOIN rooms r ON r.id = s.room_id
-        WHERE a.user_id = ? OR s.status != 'DIBATALKAN'
+        WHERE a.user_id = ? OR s.status IN ('TERJADWAL', 'BERLANGSUNG', 'SELESAI')
         ORDER BY s.tanggal DESC, s.waktu_mulai DESC`
     )
     .all(user.id) as BarisJadwal[];

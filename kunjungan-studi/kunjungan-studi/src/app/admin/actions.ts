@@ -89,7 +89,8 @@ export async function aksiKeputusanPermohonan(
       app.waktu_mulai_usulan,
       app.waktu_selesai_usulan,
       app.asal_instansi,
-      app.id
+      app.id,
+      app.jenis_kunjungan
     );
     if (galatKuota) return { error: galatKuota };
   }

@@ -163,7 +163,7 @@ export default function FormPermohonan({
           Jumat 09.00–15.30 (istirahat 11.00–13.00), Sabtu 08.00–15.30 (istirahat 11.30–12.30),
           dan Minggu tutup.
         </p>
-        <p className="hint">Dalam tanggal dan rentang waktu yang bertumpang tindih, maksimal dua kunjungan dari instansi berbeda dapat diajukan.</p>
+        <p className="hint">Dalam tanggal dan rentang waktu yang bertumpang tindih, maksimal dua kunjungan resmi dari instansi berbeda dapat diajukan. Kunjungan mandiri tidak mengurangi kuota ini.</p>
 
         <p className="alert-info">Ruangan yang dikunjungi akan disesuaikan oleh pemandu.</p>
       </fieldset>
