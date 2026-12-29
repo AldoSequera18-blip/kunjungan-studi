@@ -96,14 +96,18 @@ export default async function HalamanJadwalPemohon({ searchParams }: { searchPar
     };
   });
 
-  const kunjunganTidakResmi = await db.prepare(
-    `SELECT id, nomor, nama_kelompok, user_id, tanggal_usulan, waktu_mulai_usulan,
-            waktu_selesai_usulan, status
-       FROM visit_applications
-      WHERE jenis_kunjungan = 'TIDAK_RESMI'
-        AND (status != 'DIBATALKAN' OR user_id = ?)`
-  ).all(user.id) as { id: number; nomor: string; nama_kelompok: string; user_id: number; tanggal_usulan: string; waktu_mulai_usulan: string; waktu_selesai_usulan: string; status: string }[];
-  events.push(...kunjunganTidakResmi.map((k) => {
+  const ajuanBelumTerjadwal = await db.prepare(
+    `SELECT id, nomor, nama_kelompok, user_id, jenis_kunjungan, tanggal_usulan,
+            waktu_mulai_usulan, waktu_selesai_usulan, status
+       FROM visit_applications a
+      WHERE status != 'DRAFT'
+        AND NOT EXISTS (
+          SELECT 1 FROM visit_schedules s
+           WHERE s.application_id = a.id
+        )
+        AND (user_id = ? OR (jenis_kunjungan = 'TIDAK_RESMI' AND status != 'DIBATALKAN'))`
+  ).all(user.id) as { id: number; nomor: string; nama_kelompok: string; user_id: number; jenis_kunjungan: string; tanggal_usulan: string; waktu_mulai_usulan: string; waktu_selesai_usulan: string; status: string }[];
+  events.push(...ajuanBelumTerjadwal.map((k) => {
     const milikSaya = k.user_id === user.id;
     const waktu = `${formatJam(k.waktu_mulai_usulan)}–${formatJam(k.waktu_selesai_usulan)}`;
     const label = LABEL_STATUS_PERMOHONAN[k.status as keyof typeof LABEL_STATUS_PERMOHONAN] ?? k.status;
@@ -112,8 +116,10 @@ export default async function HalamanJadwalPemohon({ searchParams }: { searchPar
       id: -k.id, tanggal: k.tanggal_usulan, waktu, judul: k.nama_kelompok,
       milikSaya, nomor: milikSaya ? k.nomor : undefined, statusLabel: label,
       statusClass: warna, href: milikSaya ? `/kunjungan/${k.id}` : undefined,
-      info: ["Kunjungan mandiri · tanpa ruangan"],
-      sesi: [{ id: -k.id, waktu, ruangan: "Tidak menggunakan ruangan", statusLabel: label, statusClass: warna }],
+      info: milikSaya
+        ? ["Ajuan kunjungan · belum memiliki jadwal yang ditetapkan."]
+        : ["Kunjungan mandiri · tanpa ruangan"],
+      sesi: [{ id: -k.id, waktu, ruangan: k.jenis_kunjungan === "TIDAK_RESMI" ? "Tidak menggunakan ruangan" : "Tanggal dan waktu usulan", statusLabel: label, statusClass: warna }],
     };
   }));
   const hasilEvents = q ? events.filter((event) =>
