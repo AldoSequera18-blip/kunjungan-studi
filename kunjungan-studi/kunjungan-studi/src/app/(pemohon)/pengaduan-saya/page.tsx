@@ -19,6 +19,7 @@ interface BarisPengaduan {
   nomor: string;
   kategori: string;
   deskripsi: string;
+  foto_url: string | null;
   urgensi: string;
   status: string;
   sumber: string;
@@ -47,7 +48,7 @@ export default async function HalamanPengaduanPemohon({ searchParams }: { search
 
   const pengaduan = await db
     .prepare(
-      `SELECT f.id, f.nomor, f.kategori, f.deskripsi, f.urgensi, f.status, f.sumber,
+      `SELECT f.id, f.nomor, f.kategori, f.deskripsi, f.foto_url, f.urgensi, f.status, f.sumber,
               f.petugas, f.created_at, r.nama AS nama_ruangan
          FROM facility_reports f
          JOIN rooms r ON r.id = f.room_id
@@ -111,6 +112,19 @@ export default async function HalamanPengaduanPemohon({ searchParams }: { search
                   </div>
 
                   <p className="mt-3 text-sm text-slate-700">{p.deskripsi}</p>
+
+                  {p.foto_url && (
+                    <div className="mt-3">
+                      {/^data:image\/(?:jpeg|png|webp);base64,/.test(p.foto_url) ? (
+                        <a href={p.foto_url} target="_blank" rel="noreferrer" className="inline-block">
+                          <img src={p.foto_url} alt="Foto bukti pengaduan" className="max-h-56 rounded-lg border border-slate-200 object-contain" />
+                          <span className="mt-1 block text-xs text-brand-700 hover:underline">Buka foto ukuran penuh</span>
+                        </a>
+                      ) : (
+                        <a href={p.foto_url} target="_blank" rel="noreferrer" className="text-sm text-brand-700 hover:underline">Lihat foto / bukti</a>
+                      )}
+                    </div>
+                  )}
 
                   <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
                     Dilaporkan {formatTanggalWaktu(p.created_at)} ·{" "}

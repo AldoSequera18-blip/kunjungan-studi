@@ -467,6 +467,14 @@ export async function aksiPengaduanDariMenu(_prev: FormState, fd: FormData): Pro
   const deskripsi = teks(fd, "deskripsi");
   const urgensi = teks(fd, "urgensi") || "SEDANG";
   const applicationId = angka(fd, "application_id") || null;
+  const fileFoto = fd.get("foto");
+  let fotoUrl: string | null = null;
+  if (fileFoto instanceof File && fileFoto.size > 0) {
+    const mime = ({ "image/jpeg": "image/jpeg", "image/png": "image/png", "image/webp": "image/webp" } as Record<string, string>)[fileFoto.type.toLowerCase()];
+    if (!mime) return { error: "Format foto harus JPG, PNG, atau WEBP." };
+    if (fileFoto.size > 2 * 1024 * 1024) return { error: "Ukuran foto maksimal 2 MB." };
+    fotoUrl = `data:${mime};base64,${Buffer.from(await fileFoto.arrayBuffer()).toString("base64")}`;
+  }
 
   if (!roomId) return { error: "Ruangan wajib dipilih." };
   if (!kategori) return { error: "Kategori fasilitas wajib dipilih." };
@@ -482,10 +490,10 @@ export async function aksiPengaduanDariMenu(_prev: FormState, fd: FormData): Pro
     .prepare(
       `INSERT INTO facility_reports
          (nomor, room_id, application_id, kategori, deskripsi, urgensi,
-          pelapor_nama, pelapor_kontak, anonim, sumber, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 'MENU', 'DIAJUKAN')`
+          pelapor_nama, pelapor_kontak, anonim, foto_url, sumber, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, 'MENU', 'DIAJUKAN')`
     )
-    .run(nomor, roomId, applicationId, kategori, deskripsi, urgensi, user.nama, user.telepon);
+    .run(nomor, roomId, applicationId, kategori, deskripsi, urgensi, user.nama, user.telepon, fotoUrl);
 
   const reportId = Number(info.lastInsertRowid);
   await db.prepare(

@@ -23,7 +23,16 @@ export async function aksiKirimPengaduan(
   const anonim = fd.get("anonim") === "on" ? 1 : 0;
   const pelaporNama = teks(fd, "pelapor_nama");
   const pelaporKontak = teks(fd, "pelapor_kontak");
-  const fotoUrl = teks(fd, "foto_url");
+  const fileFoto = fd.get("foto");
+  let fotoUrl: string | null = null;
+  if (fileFoto instanceof File && fileFoto.size > 0) {
+    const tipeFoto = fileFoto.type.toLowerCase();
+    const tipeDiizinkan: Record<string, string> = { "image/jpeg": "image/jpeg", "image/png": "image/png", "image/webp": "image/webp" };
+    const mime = tipeDiizinkan[tipeFoto];
+    if (!mime) return { error: "Format foto harus JPG, PNG, atau WEBP." };
+    if (fileFoto.size > 2 * 1024 * 1024) return { error: "Ukuran foto maksimal 2 MB." };
+    fotoUrl = `data:${mime};base64,${Buffer.from(await fileFoto.arrayBuffer()).toString("base64")}`;
+  }
   const nomorKunjungan = teks(fd, "nomor_kunjungan");
 
   const qr = await db
@@ -69,7 +78,7 @@ export async function aksiKirimPengaduan(
       anonim ? null : pelaporNama || null,
       anonim ? null : pelaporKontak || null,
       anonim,
-      fotoUrl || null
+      fotoUrl
     );
 
   const reportId = Number(info.lastInsertRowid);
