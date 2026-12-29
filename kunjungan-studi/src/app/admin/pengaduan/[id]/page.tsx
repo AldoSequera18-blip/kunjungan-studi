@@ -152,7 +152,14 @@ export default async function DetailPengaduanAdmin({ params }: { params: Promise
                     <span className="mt-1 block text-xs text-brand-700 hover:underline">Buka foto ukuran penuh</span>
                   </a>
                 ) : (
-                  <a href={p.foto_url} target="_blank" rel="noreferrer" className="mt-1 inline-block break-all text-sm text-brand-700 hover:underline">{p.foto_url}</a>
+                  <a
+                    href={p.foto_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-1 inline-block break-all text-sm text-brand-700 hover:underline"
+                  >
+                    {p.foto_url}
+                  </a>
                 )}
               </div>
             )}

@@ -27,7 +27,11 @@ export async function aksiKirimPengaduan(
   let fotoUrl: string | null = null;
   if (fileFoto instanceof File && fileFoto.size > 0) {
     const tipeFoto = fileFoto.type.toLowerCase();
-    const tipeDiizinkan: Record<string, string> = { "image/jpeg": "image/jpeg", "image/png": "image/png", "image/webp": "image/webp" };
+    const tipeDiizinkan: Record<string, string> = {
+      "image/jpeg": "image/jpeg",
+      "image/png": "image/png",
+      "image/webp": "image/webp",
+    };
     const mime = tipeDiizinkan[tipeFoto];
     if (!mime) return { error: "Format foto harus JPG, PNG, atau WEBP." };
     if (fileFoto.size > 2 * 1024 * 1024) return { error: "Ukuran foto maksimal 2 MB." };

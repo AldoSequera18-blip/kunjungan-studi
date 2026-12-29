@@ -174,7 +174,7 @@ export default async function DashboardAdmin() {
                         {p.nama_kelompok}
                       </p>
                       <p className="truncate text-xs text-slate-500">
-                        {p.asal_instansi} · {p.jumlah_peserta} peserta · usulan{" "}
+                        {p.asal_instansi} · {p.jumlah_peserta} orang dalam rombongan · usulan{" "}
                         {formatTanggal(p.tanggal_usulan)}
                       </p>
                     </div>

@@ -112,9 +112,8 @@ export default async function HalamanInformasi() {
               judul: "Ketentuan Kelompok",
               butir: [
                 "Kunjungan diajukan secara berkelompok/rombongan.",
-                "Wajib mencantumkan penanggung jawab atau pendamping.",
-                "Jumlah peserta menyesuaikan kapasitas ruangan yang tersedia.",
-                "Daftar peserta dilengkapi sebelum jadwal ditetapkan.",
+                "Wajib mencantumkan penanggung jawab rombongan.",
+                "Jumlah rombongan menyesuaikan kapasitas ruangan yang tersedia.",
               ],
             },
             {
@@ -272,7 +271,7 @@ export default async function HalamanInformasi() {
         <h2 className="text-2xl font-bold text-slate-900">Yang Bisa Anda Lakukan di Sistem Ini</h2>
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            { icon: "📋", judul: "Pendaftaran Online", teks: "Ajukan kunjungan studi beserta data kelompok dan peserta." },
+            { icon: "📋", judul: "Pendaftaran Online", teks: "Ajukan kunjungan studi beserta data kelompok dan jumlah rombongan." },
             { icon: "📅", judul: "Pantau Status & Jadwal", teks: "Lihat status verifikasi, tanggal kunjungan, dan pembagian ruangan." },
             { icon: "⚠️", judul: "Pengaduan via QR Code", teks: "Pindai QR Code di ruangan untuk melaporkan kendala fasilitas." },
           ].map((f) => (

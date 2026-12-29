@@ -11,9 +11,8 @@ import {
   warnaStatusJadwal,
   warnaStatusPermohonan,
 } from "@/lib/utils";
-import type { VisitApplication, Visitor } from "@/lib/types";
+import type { VisitApplication } from "@/lib/types";
 import FormPermohonan from "../FormPermohonan";
-import PanelPeserta from "./PanelPeserta";
 import AksiPermohonan from "./AksiPermohonan";
 import PanelSurat from "./PanelSurat";
 
@@ -29,10 +28,6 @@ export default async function DetailKunjungan({ params }: { params: Promise<{ id
     .prepare(`SELECT * FROM visit_applications WHERE id = ? AND user_id = ?`)
     .get(id, user.id) as VisitApplication | undefined;
   if (!app) notFound();
-
-  const peserta = await db
-    .prepare(`SELECT * FROM visitors WHERE application_id = ? ORDER BY jenis DESC, nama`)
-    .all(id) as Visitor[];
 
   const jadwal = await db
     .prepare(
@@ -54,7 +49,6 @@ export default async function DetailKunjungan({ params }: { params: Promise<{ id
     .get(id) as { id: number; nama_file: string; created_at: string } | undefined;
 
   const bolehUbahData = ["DRAFT", "PERLU_PERBAIKAN"].includes(app.status);
-  const bolehUbahPeserta = !["SELESAI", "DIBATALKAN", "DITOLAK", "BERLANGSUNG"].includes(app.status);
   const bisaDibatalkan = !["SELESAI", "DIBATALKAN", "BERLANGSUNG"].includes(app.status);
 
   return (
@@ -105,7 +99,7 @@ export default async function DetailKunjungan({ params }: { params: Promise<{ id
         <dl className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[
             ["Jenis Instansi", app.jenis_instansi ?? "-"],
-            ["Jumlah Peserta", `${app.jumlah_peserta} orang`],
+            ["Jumlah Anggota Rombongan", `${app.jumlah_peserta} orang`],
             ["Tanggal Diusulkan", formatTanggal(app.tanggal_usulan)],
             ["Waktu Diusulkan", rentangWaktu(app.waktu_mulai_usulan, app.waktu_selesai_usulan)],
             ["Penanggung Jawab", app.penanggung_jawab ?? "-"],
@@ -177,10 +171,7 @@ export default async function DetailKunjungan({ params }: { params: Promise<{ id
       </section>}
 
       {/* ---- Surat kunjungan ---- */}
-      {app.jenis_kunjungan === "RESMI" && <PanelSurat applicationId={app.id} surat={surat ?? null} bolehUbah={bolehUbahPeserta} />}
-
-      {/* ---- Peserta ---- */}
-      <PanelPeserta applicationId={app.id} peserta={peserta} bolehUbah={bolehUbahPeserta} />
+      {app.jenis_kunjungan === "RESMI" && <PanelSurat applicationId={app.id} surat={surat ?? null} bolehUbah={!['SELESAI', 'DIBATALKAN', 'DITOLAK', 'BERLANGSUNG'].includes(app.status)} />}
 
 
       {/* ---- Tindakan ---- */}

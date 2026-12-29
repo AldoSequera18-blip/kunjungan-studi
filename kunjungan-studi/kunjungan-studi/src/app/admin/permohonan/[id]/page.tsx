@@ -103,7 +103,7 @@ export default async function DetailPermohonanAdmin({ params }: { params: Promis
             <dl className="mt-4 grid gap-4 sm:grid-cols-2">
               {[
                 ["Jenis Instansi", app.jenis_instansi ?? "-"],
-                ["Jumlah Peserta Diajukan", `${app.jumlah_peserta} orang`],
+                ["Jumlah Anggota Rombongan", `${app.jumlah_peserta} orang`],
                 ["Tanggal Diusulkan", formatTanggal(app.tanggal_usulan)],
                 ["Waktu Diusulkan", rentangWaktu(app.waktu_mulai_usulan, app.waktu_selesai_usulan)],
                 ["Diajukan Pada", formatTanggalWaktu(app.created_at)],

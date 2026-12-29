@@ -98,7 +98,7 @@ export default async function DaftarKunjungan({
                 <th>Jenis</th>
                 <th>Asal Instansi</th>
                 <th>Usulan Waktu</th>
-                <th>Peserta</th>
+                <th>Anggota Rombongan</th>
                 <th>Status</th>
                 <th></th>
               </tr>

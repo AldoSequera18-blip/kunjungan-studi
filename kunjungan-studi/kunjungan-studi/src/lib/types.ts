@@ -90,16 +90,6 @@ export interface VisitApplication {
   updated_at: string;
 }
 
-export interface Visitor {
-  id: number;
-  application_id: number;
-  nama: string;
-  identitas: string | null;
-  jenis: "PESERTA" | "PENDAMPING";
-  keterangan: string | null;
-  created_at: string;
-}
-
 export interface VisitSchedule {
   id: number;
   application_id: number;

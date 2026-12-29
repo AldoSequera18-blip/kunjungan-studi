@@ -89,7 +89,7 @@ export default function FormPermohonan({
             </select>
           </div>
           <div>
-            <label className="label" htmlFor="jumlah_peserta">Jumlah Peserta *</label>
+            <label className="label" htmlFor="jumlah_peserta">Jumlah Anggota Rombongan *</label>
             <input
               id="jumlah_peserta"
               name="jumlah_peserta"
@@ -100,7 +100,7 @@ export default function FormPermohonan({
               defaultValue={data?.jumlah_peserta ?? ""}
               required
             />
-            <p className="hint">Termasuk pendamping bila ada.</p>
+            <p className="hint">Cantumkan jumlah seluruh anggota rombongan.</p>
           </div>
         </div>
 

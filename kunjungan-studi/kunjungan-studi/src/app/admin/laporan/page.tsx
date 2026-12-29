@@ -131,7 +131,7 @@ export default async function HalamanLaporan({
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Jumlah Kunjungan" value={ringkas.jumlah_kunjungan} tone="brand" />
-        <StatCard label="Peserta Direncanakan" value={ringkas.total_peserta} />
+        <StatCard label="Anggota Rombongan Direncanakan" value={ringkas.total_peserta} />
         <StatCard label="Pengaduan Fasilitas" value={totalPengaduan} tone="rose" />
       </section>
 
@@ -175,7 +175,7 @@ export default async function HalamanLaporan({
                   <th>Asal Instansi</th>
                   <th>Jenis</th>
                   <th>Jumlah Kunjungan</th>
-                  <th>Total Peserta</th>
+                  <th>Total Anggota Rombongan</th>
                 </tr>
               </thead>
               <tbody>

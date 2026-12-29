@@ -95,7 +95,7 @@ export default async function HalamanJadwalAdmin({ searchParams }: { searchParam
       statusClass: warnaStatusJadwal(utama.status),
       href: `/admin/permohonan/${j.application_id}`,
       bentrok: isi.some((x) => bentrok.has(x.id)),
-      info: [`Jumlah peserta: ${j.jumlah_peserta}`],
+      info: [`Jumlah anggota rombongan: ${j.jumlah_peserta}`],
       sesi: isi.map((x) => ({
         id: x.id,
         waktu: rentangWaktu(x.waktu_mulai, x.waktu_selesai),
@@ -121,7 +121,7 @@ export default async function HalamanJadwalAdmin({ searchParams }: { searchParam
       id: -k.id, tanggal: k.tanggal_usulan, waktu, judul: k.nama_kelompok,
       nomor: k.nomor, statusLabel: label, statusClass: warnaStatusPermohonan(k.status),
       href: `/admin/permohonan/${k.id}`,
-      info: [`Kunjungan mandiri · Peserta: ${k.jumlah_peserta} · tanpa ruangan`],
+      info: [`Kunjungan mandiri · Rombongan: ${k.jumlah_peserta} orang · tanpa ruangan`],
       sesi: [{ id: -k.id, waktu, ruangan: "Tidak menggunakan ruangan", statusLabel: label, statusClass: warnaStatusPermohonan(k.status) }],
     };
   }));

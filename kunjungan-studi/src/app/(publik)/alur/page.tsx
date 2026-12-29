@@ -10,11 +10,11 @@ const LANGKAH = [
   },
   {
     judul: "Pendaftaran Kunjungan Studi",
-    teks: "Pemohon membuat akun, lalu mengisi formulir pendaftaran berisi data pemohon, data kelompok, data peserta, dan dokumen bila diperlukan.",
+    teks: "Pemohon membuat akun, lalu mengisi formulir pendaftaran berisi data pemohon, data kelompok, jumlah rombongan, dan dokumen bila diperlukan.",
   },
   {
     judul: "Verifikasi Admin",
-    teks: "Admin memeriksa kelengkapan data, jumlah peserta, tujuan kunjungan, tanggal/waktu, dokumen, serta ketersediaan kapasitas dan ruangan.",
+    teks: "Admin memeriksa kelengkapan data, jumlah rombongan, tujuan kunjungan, tanggal/waktu, dokumen, serta ketersediaan kapasitas dan ruangan.",
   },
   {
     judul: "Keputusan: Diterima atau Ditolak",

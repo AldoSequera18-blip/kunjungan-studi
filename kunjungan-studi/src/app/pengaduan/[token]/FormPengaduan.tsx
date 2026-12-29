@@ -90,7 +90,13 @@ export default function FormPengaduan({
 
       <div>
         <label className="label" htmlFor="foto">Foto/Bukti (opsional)</label>
-        <input id="foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp" className="input file:mr-3 file:rounded-md file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:font-semibold file:text-brand-700" />
+        <input
+          id="foto"
+          name="foto"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="input file:mr-3 file:rounded-md file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:font-semibold file:text-brand-700"
+        />
         <p className="hint">Pilih foto dari galeri atau perangkat Anda. Format JPG, PNG, atau WEBP, maksimal 2 MB.</p>
       </div>
 

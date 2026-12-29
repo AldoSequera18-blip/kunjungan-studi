@@ -19,14 +19,12 @@ interface Baris {
   jenis_kunjungan: "RESMI" | "TIDAK_RESMI";
   nama_kelompok: string;
   asal_instansi: string;
-  jumlah_peserta: number;
   tanggal_usulan: string;
   waktu_mulai_usulan: string;
   waktu_selesai_usulan: string;
   status: string;
   created_at: string;
   nama_pemohon: string;
-  terdaftar: number;
 }
 
 const FILTER = [
@@ -53,10 +51,9 @@ export default async function DaftarPermohonanAdmin({
 
   const semua = await db
     .prepare(
-      `SELECT a.id, a.nomor, a.jenis_kunjungan, a.nama_kelompok, a.asal_instansi, a.jumlah_peserta,
+      `SELECT a.id, a.nomor, a.jenis_kunjungan, a.nama_kelompok, a.asal_instansi,
               a.tanggal_usulan, a.waktu_mulai_usulan, a.waktu_selesai_usulan,
-              a.status, a.created_at, u.nama AS nama_pemohon,
-              (SELECT COUNT(*) FROM visitors v WHERE v.application_id = a.id) AS terdaftar
+              a.status, a.created_at, u.nama AS nama_pemohon
          FROM visit_applications a JOIN users u ON u.id = a.user_id
         WHERE a.status != 'DRAFT'
         ORDER BY a.created_at DESC`
@@ -131,7 +128,6 @@ export default async function DaftarPermohonanAdmin({
                 <th>Pemohon</th>
                 <th>Jenis</th>
                 <th>Usulan</th>
-                <th>Peserta</th>
                 <th>Status</th>
                 <th>Masuk</th>
                 <th></th>
@@ -152,9 +148,6 @@ export default async function DaftarPermohonanAdmin({
                     <span className="block text-xs text-slate-500">
                       {rentangWaktu(p.waktu_mulai_usulan, p.waktu_selesai_usulan)}
                     </span>
-                  </td>
-                  <td className="text-sm">
-                    {p.terdaftar}/{p.jumlah_peserta}
                   </td>
                   <td>
                     <span className={warnaStatusPermohonan(p.status)}>

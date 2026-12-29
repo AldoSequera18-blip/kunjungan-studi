@@ -15,15 +15,11 @@ const FAQ = [
   },
   {
     t: "Bagaimana ruangan kunjungan ditentukan?",
-    j: "Ruangan ditetapkan oleh admin saat penjadwalan, dengan mempertimbangkan jumlah peserta, kapasitas ruangan, dan ketersediaan. Sistem mencegah dua kelompok menggunakan satu ruangan pada waktu yang bersamaan.",
+    j: "Ruangan ditetapkan oleh admin saat penjadwalan, dengan mempertimbangkan jumlah anggota rombongan, kapasitas ruangan, dan ketersediaan. Sistem mencegah dua kelompok menggunakan satu ruangan pada waktu yang bersamaan.",
   },
   {
     t: "Apakah pengaduan fasilitas boleh anonim?",
     j: "Formulir menyediakan pilihan anonim. Penerapan kebijakan anonim mengikuti ketentuan resmi Balai.",
-  },
-  {
-    t: "Apakah data peserta masih bisa diubah setelah dikirim?",
-    j: "Data peserta dapat diubah selama permohonan masih berada pada status yang mengizinkan perubahan. Setelah jadwal ditetapkan atau kunjungan berlangsung, perubahan mengikuti aturan admin.",
   },
 ];
 

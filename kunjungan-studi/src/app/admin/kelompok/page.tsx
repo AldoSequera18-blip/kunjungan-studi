@@ -5,7 +5,7 @@ import EmptyState from "@/components/EmptyState";
 import { LABEL_STATUS_PERMOHONAN, formatTanggal, warnaStatusPermohonan } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Kelompok & Peserta" };
+export const metadata = { title: "Kelompok Kunjungan" };
 
 interface BarisKelompok {
   id: number;
@@ -19,12 +19,10 @@ interface BarisKelompok {
   nama_pemohon: string;
   email: string;
   telepon: string | null;
-  terdaftar: number;
-  pendamping: number;
   jumlah_jadwal: number;
 }
 
-/** Modul Kelompok & Peserta — Bab 32 dokumen analisis. */
+/** Modul kelompok kunjungan. */
 export default async function HalamanKelompokAdmin({
   searchParams,
 }: {
@@ -39,8 +37,6 @@ export default async function HalamanKelompokAdmin({
       `SELECT a.id, a.nomor, a.nama_kelompok, a.asal_instansi, a.jenis_instansi,
               a.jumlah_peserta, a.status, a.tanggal_usulan,
               u.nama AS nama_pemohon, u.email, u.telepon,
-              (SELECT COUNT(*) FROM visitors v WHERE v.application_id = a.id) AS terdaftar,
-              (SELECT COUNT(*) FROM visitors v WHERE v.application_id = a.id AND v.jenis = 'PENDAMPING') AS pendamping,
               (SELECT COUNT(*) FROM visit_schedules s WHERE s.application_id = a.id) AS jumlah_jadwal
          FROM visit_applications a JOIN users u ON u.id = a.user_id
         WHERE a.status != 'DRAFT'
@@ -62,9 +58,9 @@ export default async function HalamanKelompokAdmin({
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Kelompok &amp; Peserta</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Kelompok Kunjungan</h1>
           <p className="mt-1 text-sm text-slate-600">
-            Data pemohon, kelompok, jumlah peserta, dan jadwal.
+            Data pemohon, kelompok, jumlah rombongan, dan jadwal.
           </p>
         </div>
         <form method="get" className="flex gap-2">
@@ -100,8 +96,7 @@ export default async function HalamanKelompokAdmin({
 
               <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
                 {[
-                  ["Peserta", `${k.terdaftar}/${k.jumlah_peserta}`],
-                  ["Pendamping", String(k.pendamping)],
+                  ["Jumlah Rombongan", `${k.jumlah_peserta} orang`],
                   ["Jadwal", String(k.jumlah_jadwal)],
                 ].map(([label, nilai]) => (
                   <div key={label} className="rounded-lg bg-slate-50 px-3 py-2">
